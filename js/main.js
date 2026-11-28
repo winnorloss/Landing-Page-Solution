@@ -79,11 +79,12 @@ if (panelPasos) {
   const total = pasosSimulacro.length;
   let pasoActual = 0;          // 0 = primer paso
   let terminado = false;
+  let repaso = false;            // HU-34: true cuando se pulsa "Ver otra vez"
 
   function mostrarPaso() {
     const paso = pasosSimulacro[pasoActual];
 
-    tituloPaso.textContent = `Paso ${pasoActual + 1} de ${total}`;
+    tituloPaso.textContent = `${repaso ? 'Repaso · ' : ''}Paso ${pasoActual + 1} de ${total}`;
     textoPaso.textContent = paso.texto;
     fraseCalma.textContent = paso.calma;
     imagenPaso.src = paso.imagen;
@@ -105,14 +106,15 @@ if (panelPasos) {
     tituloPaso.textContent = 'Simulacro completado';
     textoPaso.textContent = `Terminaste los ${total} pasos.`;
     fraseCalma.textContent = '«Lo hiciste muy bien.»';
-    botonSiguiente.value = 'Repetir simulacro ↺';
+    botonSiguiente.value = 'Ver otra vez ↺';
     botonAtras.disabled = false;
   }
 
   // CA03: solo se avanza al pulsar el botón (sin saltos automáticos)
   botonSiguiente.addEventListener('click', () => {
-    if (terminado) {             // "Repetir simulacro": vuelve al paso 1
+    if (terminado) {             // "Ver otra vez": vuelve al paso 1 en modo repaso
       terminado = false;
+      repaso = true;
       pasoActual = 0;
     } else if (pasoActual < total - 1) {
       pasoActual++;
@@ -135,6 +137,7 @@ if (panelPasos) {
   // Para el botón "Iniciar simulacro": vuelve al paso 1
   window.reiniciarSimulacro = function () {
     terminado = false;
+    repaso = false;
     pasoActual = 0;
     mostrarPaso();
   };
@@ -156,7 +159,10 @@ const PREFERENCIAS_INICIALES = {
   voz: false,
   texto: true,
   tamano: 20,        // px; 20 = tamaño normal de la página
-  contraste: false
+  contraste: false,
+  vistaSimple: false,   // HU-14: oculta menús secundarios y adornos
+  recordatorio: false,  // HU-37: el recordatorio de 30 s es opcional (apagado)
+  frasesCalma: true     // HU-35: las frases de calma se pueden desactivar
 };
 
 // Lee lo guardado en el navegador (si no hay nada o no se puede, usa los iniciales)
@@ -183,6 +189,8 @@ function leerEnVoz(texto) {
 function aplicarPreferenciasPagina(pref) {
   document.documentElement.style.setProperty('--tam-letra', `${(pref.tamano / 20) * 100}%`);
   document.documentElement.classList.toggle('alto-contraste', pref.contraste);
+  document.documentElement.classList.toggle('vista-simple', pref.vistaSimple);
+  document.documentElement.classList.toggle('sin-frases-calma', !pref.frasesCalma);
 }
 
 let preferenciasGuardadas = leerPreferencias();
@@ -197,8 +205,15 @@ if (perfil) {
     voz: document.getElementById('sw-voz'),
     texto: document.getElementById('sw-texto'),
     tamano: document.getElementById('tamano-letra'),
-    contraste: document.getElementById('sw-contraste')
+    contraste: document.getElementById('sw-contraste'),
+    vistaSimple: document.getElementById('sw-vista-simple'),
+    recordatorio: document.getElementById('sw-recordatorio'),
+    frasesCalma: document.getElementById('sw-frases-calma')
   };
+  // Si el HTML no tiene alguno de los interruptores nuevos, se ignora
+  Object.keys(controles).forEach((clave) => { if (!controles[clave]) delete controles[clave]; });
+  const marcado = (clave) => (controles[clave] ? controles[clave].checked : PREFERENCIAS_INICIALES[clave]);
+  const poner = (clave, valor) => { if (controles[clave]) controles[clave].checked = valor; };
   const botonProbar = perfil.querySelector('.botones input:not(.boton-principal):not(#boton-restablecer)');
   const botonGuardar = perfil.querySelector('.botones .boton-principal');
   const botonRestablecer = document.getElementById('boton-restablecer');
@@ -280,7 +295,10 @@ if (perfil) {
       voz: controles.voz.checked,
       texto: controles.texto.checked,
       tamano: Number(controles.tamano.value),
-      contraste: controles.contraste.checked
+      contraste: controles.contraste.checked,
+      vistaSimple: marcado('vistaSimple'),
+      recordatorio: marcado('recordatorio'),
+      frasesCalma: marcado('frasesCalma')
     };
   }
 
@@ -292,6 +310,9 @@ if (perfil) {
     controles.texto.checked = pref.texto;
     controles.tamano.value = pref.tamano;
     controles.contraste.checked = pref.contraste;
+    poner('vistaSimple', pref.vistaSimple);
+    poner('recordatorio', pref.recordatorio);
+    poner('frasesCalma', pref.frasesCalma);
   }
 
   // CA02: la vista previa refleja los cambios ANTES de guardarlos
@@ -301,9 +322,12 @@ if (perfil) {
     vistaPrevia.style.setProperty('--escala-vista', pref.tamano / preferenciasGuardadas.tamano);
     vistaPrevia.classList.toggle('alto-contraste', pref.contraste);
     instruccionVista.innerHTML = pref.texto
-      ? '<strong>SALIR</strong><br>de forma segura'
+      ? '<strong>SALIR de forma segura</strong>'
       : 'Sal del edificio con calma por la escalera y dirígete a la zona segura más cercana.';
     controles.tamano.setAttribute('aria-valuetext', `${pref.tamano} píxeles`);
+    // Parte izquierda de la barra en azul marino (como en el wireframe)
+    const min = Number(controles.tamano.min), max = Number(controles.tamano.max);
+    controles.tamano.style.setProperty('--relleno', `${((pref.tamano - min) / (max - min)) * 100}%`);
   }
 
   Object.values(controles).forEach((control) => {
@@ -313,7 +337,7 @@ if (perfil) {
 
   // Reproducción voluntaria de audio: "▶ Escuchar" lee el aviso de ejemplo
   botonEscuchar.addEventListener('click', () => {
-    const texto = `Alerta oficial. Sismo. Gravedad alta. ${instruccionVista.textContent}`;
+    const texto = `Simulación de Alerta360. Sismo. Gravedad alta. ${instruccionVista.textContent}`;
     if (!leerEnVoz(texto)) avisar('Tu navegador no puede leer el aviso en voz alta.');
   });
 
@@ -337,7 +361,7 @@ if (perfil) {
       }
     }
     if (pref.voz) {
-      const texto = `Alerta oficial. Sismo. Gravedad alta. ${instruccionVista.textContent}`;
+      const texto = `Simulación de Alerta360. Sismo. Gravedad alta. ${instruccionVista.textContent}`;
       probados.push(leerEnVoz(texto) ? 'voz' : 'voz (no disponible en este navegador)');
     }
     if (pref.texto) probados.push('texto fácil');
@@ -483,12 +507,20 @@ var ficha = document.getElementById('ficha-apoyo');
 
 if (ficha) {
   // Los 4 campos, con el título que se muestra en la vista previa
-  var camposFicha = [
+  var todosLosCampos = [
+    { id: 'ficha-nombre', titulo: 'Nombre' },                       // HU-43: opcional
     { id: 'ficha-comunicacion', titulo: 'Cómo me comunico' },
-    { id: 'ficha-condiciones', titulo: 'Condiciones o medicinas' },
+    { id: 'ficha-condiciones', titulo: 'Indicaciones para quien me ayude' },
     { id: 'ficha-alergias', titulo: 'Alergias' },
     { id: 'ficha-contacto', titulo: 'Persona a quien llamar' }
   ];
+  // Solo se usan los campos que existen en el HTML
+  var camposFicha = [];
+  for (var cf = 0; cf < todosLosCampos.length; cf++) {
+    if (document.getElementById(todosLosCampos[cf].id)) {
+      camposFicha.push(todosLosCampos[cf]);
+    }
+  }
 
   var botonesFicha = ficha.querySelectorAll('.acciones button');
   var botonGuardarFicha = botonesFicha[0];   // "Guardar ficha"
@@ -634,8 +666,6 @@ if (mapaZonas) {
   var conMarcador = false;                // false = solo el mapa, sin marcador
   var miUbicacion = null;                 // se llena cuando el usuario da permiso
 
-  // ¿Es un celular o tablet? (se revisa el nombre del dispositivo)
-  var esCelular = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
   // Vuelve a dibujar el mapa.
   // q= pone un marcador en el punto; ll= solo centra el mapa (sin marcador)
@@ -661,6 +691,8 @@ if (mapaZonas) {
     var mapaViejo = mapaZonas;
     var mapaNuevo = mapaViejo.cloneNode(false);
     mapaNuevo.removeAttribute('id');
+    // El nuevo no debe heredar el efecto de zoom del anterior (pasaba con clics seguidos)
+    mapaNuevo.classList.remove('mapa-acercando', 'mapa-alejando');
     mapaNuevo.classList.add('mapa-cargando');
     mapaNuevo.src = direccion;
     mapaViejo.after(mapaNuevo);
@@ -805,7 +837,7 @@ if (mapaZonas) {
   botonMiUbicacion.addEventListener('click', pedirUbicacion);
 
   // Botones + y − del mapa
-  if (botonesZoom.length === 2) {
+  if (botonesZoom.length >= 2) {
     botonesZoom[0].addEventListener('click', function () {
       if (zoomMapa < 20) {
         zoomMapa = zoomMapa + 1;
@@ -817,6 +849,23 @@ if (mapaZonas) {
         zoomMapa = zoomMapa - 1;
         dibujarMapa('alejar');
       }
+    });
+  }
+
+  // HU-33: "Restablecer" vuelve a la vista inicial de Lima Centro
+  if (botonesZoom.length >= 3) {
+    botonesZoom[2].addEventListener('click', function () {
+      centroMapa = '-12.0612,-77.0380';
+      zoomMapa = 14;
+      conMarcador = false;
+      for (var i = 0; i < botonesZona.length; i++) {
+        botonesZona[i].setAttribute('aria-pressed', 'false');
+      }
+      dibujarMapa('alejar');
+      mapaZonas.title = 'Mapa general de Lima Centro';
+      descripcionMapa.textContent = 'El mapa muestra Lima Centro, donde están las 3 zonas seguras. ' +
+                                    'Toca una zona de la lista para ver su marcador.';
+      estadoUbicacion.textContent = 'Mapa restablecido a la vista inicial.';
     });
   }
 
@@ -940,9 +989,8 @@ if (mapaZonas) {
   // Al abrir la página
   descripcionMapa.textContent = 'El mapa muestra Lima Centro, donde están las 3 zonas seguras. ' +
                                 'Toca una zona de la lista para ver su marcador.';
-  if (esCelular) {
-    pedirUbicacion();
-  }
+  // HU-05: el ejercicio no usa la posición real salvo que la persona
+  // lo pida con el botón "Usar mi ubicación (opcional)", en PC o celular.
 }
 
 
@@ -1075,14 +1123,77 @@ if (avisos) {
     pantallaFrase.close();
   });
 
-  var botonesFrase = avisos.querySelectorAll('.frases button');
-  for (var bf = 0; bf < botonesFrase.length; bf++) {
-    botonesFrase[bf].addEventListener('click', function () {
-      fraseGrande.textContent = this.textContent.trim();
-      // "Escríbeme aquí" muestra además un cuadro para que la otra persona escriba
-      campoEscribir.hidden = this.textContent.indexOf('Escríbeme') === -1;
-      campoEscribir.value = '';
-      pantallaFrase.showModal();
+  var contenedorFrases = avisos.querySelector('.frases');
+  var campoFraseNueva = document.getElementById('texto-frase');
+  var botonAgregarFrase = document.getElementById('boton-agregar-frase');
+
+  // Un solo listener para todas las frases (también las que agregue el usuario)
+  contenedorFrases.addEventListener('click', function (evento) {
+    var boton = evento.target.closest('button');
+    if (!boton) {
+      return;
+    }
+    // Botón ✕ de una frase propia: la quita
+    if (boton.classList.contains('quitar-frase')) {
+      boton.parentElement.remove();
+      guardarFrasesPropias();
+      mensajeAvisos.textContent = 'Frase quitada.';
+      return;
+    }
+    fraseGrande.textContent = boton.textContent.trim();
+    // "Escríbeme aquí" muestra además un cuadro para que la otra persona escriba
+    campoEscribir.hidden = boton.textContent.indexOf('Escríbeme') === -1;
+    campoEscribir.value = '';
+    pantallaFrase.showModal();
+  });
+
+  // Crea una frase propia: botón con la frase + botón ✕ para quitarla
+  function crearFrasePropia(texto) {
+    var caja = document.createElement('div');
+    caja.className = 'frase-propia';
+    var boton = document.createElement('button');
+    boton.type = 'button';
+    boton.textContent = texto;
+    var quitar = document.createElement('button');
+    quitar.type = 'button';
+    quitar.className = 'quitar-frase';
+    quitar.textContent = '✕';
+    quitar.setAttribute('aria-label', 'Quitar la frase: ' + texto);
+    caja.appendChild(boton);
+    caja.appendChild(quitar);
+    contenedorFrases.appendChild(caja);
+  }
+
+  function guardarFrasesPropias() {
+    var propias = contenedorFrases.querySelectorAll('.frase-propia > button:first-child');
+    var textos = [];
+    for (var i = 0; i < propias.length; i++) {
+      textos.push(propias[i].textContent);
+    }
+    guardarDato('alerta360-frases', textos);
+  }
+
+  if (botonAgregarFrase && campoFraseNueva) {
+    botonAgregarFrase.addEventListener('click', function () {
+      var texto = campoFraseNueva.value.trim();
+      if (texto === '') {
+        mensajeAvisos.textContent = 'Escribe la frase que quieres agregar.';
+        campoFraseNueva.focus();
+        return;
+      }
+      if (contenedorFrases.querySelectorAll('.frase-propia').length >= 6) {
+        mensajeAvisos.textContent = 'Puedes tener hasta 6 frases propias.';
+        return;
+      }
+      crearFrasePropia(texto);
+      guardarFrasesPropias();
+      campoFraseNueva.value = '';
+      mensajeAvisos.textContent = 'Frase agregada: «' + texto + '».';
+    });
+    campoFraseNueva.addEventListener('keydown', function (evento) {
+      if (evento.key === 'Enter') {
+        botonAgregarFrase.click();
+      }
     });
   }
 
@@ -1123,10 +1234,10 @@ if (avisos) {
     var lectura = new SpeechSynthesisUtterance(texto);
     lectura.lang = codigo;
     lectura.rate = 1;
-    if (selectVelocidad.value.indexOf('lenta') !== -1) {
-      lectura.rate = 0.7;
-    } else if (selectVelocidad.value.indexOf('rápida') !== -1) {
-      lectura.rate = 1.3;
+    if (selectVelocidad.value.indexOf('0,75') !== -1) {
+      lectura.rate = 0.75;
+    } else if (selectVelocidad.value.indexOf('1,25') !== -1) {
+      lectura.rate = 1.25;
     }
     lectura.pitch = selectVoz.value.indexOf('Masculina') !== -1 ? 0.8 : 1.2;
 
@@ -1165,8 +1276,20 @@ if (avisos) {
     selectIdioma.value = avisosGuardados.idioma;
     selectVoz.value = avisosGuardados.voz;
     selectVelocidad.value = avisosGuardados.velocidad;
+    // Si se guardó una opción que ya no existe, vuelve a la normal
+    if (selectVelocidad.value === '') {
+      selectVelocidad.selectedIndex = 1;
+    }
   }
   aplicarMedios();
+
+  // Frases propias guardadas
+  var frasesGuardadas = leerDato('alerta360-frases');
+  if (frasesGuardadas) {
+    for (var fg = 0; fg < frasesGuardadas.length; fg++) {
+      crearFrasePropia(frasesGuardadas[fg]);
+    }
+  }
 }
 
 
@@ -1207,7 +1330,8 @@ if (botonLista && botonIniciar && botonAjustar) {
   // Si pasan 30 s sin pulsar nada, se repite la instrucción (como dice el recordatorio)
   function reiniciarRecordatorio() {
     clearTimeout(temporizador);
-    if (inicioSimulacro === null) {
+    // HU-37: solo si la persona activó el recordatorio en Mi perfil
+    if (inicioSimulacro === null || !leerPreferencias().recordatorio) {
       return;
     }
     temporizador = setTimeout(function () {
@@ -1219,14 +1343,53 @@ if (botonLista && botonIniciar && botonAjustar) {
     }, 30000);
   }
 
-  botonIniciar.addEventListener('click', function () {
+  // HU-21: antes de empezar, una ventana explica que es solo un ejercicio
+  var avisoInicio = document.createElement('dialog');
+  avisoInicio.className = 'pantalla-frase aviso-inicio';
+  avisoInicio.setAttribute('aria-labelledby', 'titulo-aviso-inicio');
+  avisoInicio.innerHTML =
+    '<h2 id="titulo-aviso-inicio">Esto es un ejercicio</h2>' +
+    '<p>No es una emergencia real. Nadie será avisado y no se usa tu ubicación.</p>' +
+    '<p>Avanza a tu ritmo con «Siguiente». Puedes salir cuando quieras.</p>' +
+    '<div class="aviso-inicio-botones">' +
+    '<button type="button" class="boton-principal">Empezar</button>' +
+    '<button type="button">Cancelar</button>' +
+    '</div>';
+  document.body.appendChild(avisoInicio);
+  var botonesAvisoInicio = avisoInicio.querySelectorAll('button');
+
+  function empezarSimulacro() {
+    avisoInicio.close();
     window.reiniciarSimulacro();
     inicioSimulacro = Date.now();
     resultado.textContent = 'Simulacro en curso…';
     panelSimulacro.scrollIntoView({ behavior: 'smooth', block: 'center' });
     document.getElementById('boton-siguiente').focus();
     reiniciarRecordatorio();
+  }
+
+  botonesAvisoInicio[0].addEventListener('click', empezarSimulacro);
+  botonesAvisoInicio[1].addEventListener('click', function () {
+    avisoInicio.close();
+    botonIniciar.focus();
   });
+
+  botonIniciar.addEventListener('click', function () {
+    avisoInicio.showModal();
+    botonesAvisoInicio[0].focus();
+  });
+
+  // HU-04: "Escuchar este paso" lee el mismo paso que se ve en pantalla
+  var botonEscucharPaso = document.getElementById('boton-escuchar-paso');
+  if (botonEscucharPaso) {
+    botonEscucharPaso.addEventListener('click', function () {
+      var titulo = panelSimulacro.querySelector('h3').textContent;
+      var texto = panelSimulacro.querySelector('.paso-texto').textContent;
+      if (!leerEnVoz('Simulación. ' + titulo + '. ' + texto)) {
+        resultado.textContent = 'Tu navegador no puede leer el paso en voz alta.';
+      }
+    });
+  }
 
   // Cada vez que pulsa Siguiente o Atrás se reinicia el recordatorio.
   // Al terminar, se muestra el resultado con el tiempo y los canales.
@@ -1521,8 +1684,27 @@ if (misLugares) {
   function datosDeLugar(lugar) {
     return {
       nombre: lugar.querySelector('h3'),
-      direccion: lugar.querySelector('h3 + p')
+      direccion: lugar.querySelector('h3 + p'),
+      escenario: lugar.querySelector('.escenario-lugar')
     };
+  }
+
+  // HU-41: cada lugar se asocia a un escenario de ejemplo (Sismo, Incendio, Inundación)
+  function ponerEscenario(lugar, escenario) {
+    var partes = datosDeLugar(lugar);
+    if (!partes.escenario) {
+      partes.escenario = document.createElement('p');
+      partes.escenario.className = 'escenario-lugar';
+      partes.direccion.after(partes.escenario);
+    }
+    partes.escenario.textContent = 'Escenario de ejemplo: ' + escenario;
+  }
+  function escenarioDe(lugar) {
+    var partes = datosDeLugar(lugar);
+    return partes.escenario ? partes.escenario.textContent.replace('Escenario de ejemplo: ', '') : 'Sismo';
+  }
+  for (var le = 0; le < listaLugares.children.length; le++) {
+    ponerEscenario(listaLugares.children[le], 'Sismo');
   }
 
   // "Editar" cambia el nombre y la dirección por campos; "Listo" los guarda
@@ -1547,8 +1729,16 @@ if (misLugares) {
       campoD.value = partes.direccion.textContent;
       campoD.setAttribute('aria-label', 'Dirección y zona');
 
+      var campoE = document.createElement('select');
+      campoE.className = 'campo-lugar';
+      campoE.setAttribute('aria-label', 'Escenario de ejemplo');
+      campoE.innerHTML = '<option>Sismo</option><option>Incendio</option><option>Inundación</option>';
+      campoE.value = escenarioDe(lugar);
+
       partes.nombre.hidden = true;
       partes.direccion.hidden = true;
+      partes.escenario.hidden = true;
+      partes.direccion.after(campoE);
       partes.direccion.after(campoD);
       partes.direccion.after(campoN);
       boton.value = 'Listo';
@@ -1562,10 +1752,13 @@ if (misLugares) {
       }
       partes.nombre.textContent = campos[0].value.trim();
       partes.direccion.textContent = campos[1].value.trim() === '' ? 'Sin dirección' : campos[1].value.trim();
+      ponerEscenario(lugar, campos[2].value);
       campos[0].remove();
       campos[1].remove();
+      campos[2].remove();
       partes.nombre.hidden = false;
       partes.direccion.hidden = false;
+      partes.escenario.hidden = false;
       boton.value = 'Editar';
       mensajeLugares.textContent = 'Lugar actualizado: ' + partes.nombre.textContent + '. Pulsa «Guardar» para conservarlo.';
       boton.focus();
@@ -1593,6 +1786,7 @@ if (misLugares) {
     }
     var nuevo = crearLugar('Nuevo lugar', 'Escribe la dirección');
     listaLugares.appendChild(nuevo);
+    ponerEscenario(nuevo, 'Sismo');
     nuevo.querySelector('.editar').click();     // se abre en modo edición
   });
 
@@ -1605,7 +1799,8 @@ if (misLugares) {
     var lugares = [];
     for (var i = 0; i < listaLugares.children.length; i++) {
       var partes = datosDeLugar(listaLugares.children[i]);
-      lugares.push({ nombre: partes.nombre.textContent, direccion: partes.direccion.textContent });
+      lugares.push({ nombre: partes.nombre.textContent, direccion: partes.direccion.textContent,
+                     escenario: escenarioDe(listaLugares.children[i]) });
     }
     var datos = {
       lugares: lugares,
@@ -1624,7 +1819,9 @@ if (misLugares) {
   if (lugaresGuardados) {
     listaLugares.innerHTML = '';
     for (var lg = 0; lg < lugaresGuardados.lugares.length; lg++) {
-      listaLugares.appendChild(crearLugar(lugaresGuardados.lugares[lg].nombre, lugaresGuardados.lugares[lg].direccion));
+      var lugarGuardado = crearLugar(lugaresGuardados.lugares[lg].nombre, lugaresGuardados.lugares[lg].direccion);
+      listaLugares.appendChild(lugarGuardado);
+      ponerEscenario(lugarGuardado, lugaresGuardados.lugares[lg].escenario || 'Sismo');
     }
     document.getElementById('aviso-zona-actual').checked = lugaresGuardados.zonaActual;
     document.getElementById('aviso-lugares-guardados').checked = lugaresGuardados.lugaresGuardados;

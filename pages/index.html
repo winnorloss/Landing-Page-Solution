@@ -193,6 +193,7 @@
 
                     
                     <div class="opcion">
+                        <div class="panel-perfil">
                         <h3>2. Canales</h3>
                          <div class="contenedor-boton">
                             <label for="sw-vibracion">Vibración</label>
@@ -213,16 +214,38 @@
                             <label for="sw-texto">Texto fácil de leer</label>
                             <input type="checkbox" id="sw-texto" class="toggle" role="switch" checked>
                         </div>
+                        </div>
 
 
-                        <h3>3. Tamaño de letra y contraste</h3>
+                        <div class="panel-perfil">
+                        <h3>3. Tamaño de letra, contraste y vista</h3>
                         <div class="barra-ajuste">
-                            <input type="range" min="16" max="32" value="20" class="slider" id="tamano-letra" aria-label="Tamaño de letra">         
+                            <input type="range" min="16" max="32" value="20" class="slider" id="tamano-letra" aria-label="Tamaño de letra">
+                            <div class="escala-letra" aria-hidden="true"><span>A</span><span>A</span></div>
                         </div>
 
                         <div class="contenedor-boton">
                             <label for="sw-contraste">Contraste alto</label>
                             <input type="checkbox" id="sw-contraste" class="toggle" role="switch">
+                        </div>
+
+                        <div class="contenedor-boton">
+                            <label for="sw-vista-simple">Vista simple (oculta menús secundarios y adornos)</label>
+                            <input type="checkbox" id="sw-vista-simple" class="toggle" role="switch">
+                        </div>
+                        </div>
+
+                        <div class="panel-perfil">
+                        <h3>4. Ayudas durante la práctica</h3>
+                        <div class="contenedor-boton">
+                            <label for="sw-recordatorio">Recordatorio si no avanzo en 30 s</label>
+                            <input type="checkbox" id="sw-recordatorio" class="toggle" role="switch">
+                        </div>
+
+                        <div class="contenedor-boton">
+                            <label for="sw-frases-calma">Frases de calma</label>
+                            <input type="checkbox" id="sw-frases-calma" class="toggle" role="switch" checked>
+                        </div>
                         </div>
 
                         <div class="botones">
@@ -235,14 +258,15 @@
 
                 <aside id="vista-previa-simulacro" aria-label="Vista previa en vivo de la alerta">
                     <h3 id="titulo-vista" class="vista-titulo">Vista previa en vivo</h3>
+                    <p class="vista-subtitulo">Ejemplo, sin emitir una alerta</p>
                     <div class="telefono">
-                        <p class="alerta-oficial">ALERTA OFICIAL</p>
+                        <p class="alerta-oficial">SIMULACIÓN · Alerta360</p>
                         <div class="datos-alerta">
                             <h4>SISMO</h4>
                             <p>Gravedad: ALTA</p>
                         </div>
-                        <div class="vista-previa-salir"><strong>SALIR</strong><br>de forma segura</div>
-                        <input type="button" value="▶ Escuchar">
+                        <div class="vista-previa-salir"><strong>SALIR de forma segura</strong></div>
+                        <input type="button" value="Escuchar" class="boton-escuchar">
                         <input type="button" value="Ya vi el aviso">
                     </div>
                 </aside>
@@ -267,6 +291,14 @@
                                 <button type="button">Soy sordo/a</button>
                                 <button type="button">Necesito ayuda</button>
                                 <button type="button">Escríbeme aquí</button>
+                                <button type="button">Prefiero comunicarme por escrito</button>
+                            </div>
+                            <div class="nueva-frase">
+                                <label for="texto-frase">Agrega tu propia frase</label>
+                                <div class="nueva-frase-fila">
+                                    <input type="text" id="texto-frase" maxlength="60" autocomplete="off">
+                                    <button type="button" id="boton-agregar-frase">+ Agregar</button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -308,9 +340,9 @@
                                 <div class="campo">
                                     <label for="pref-velocidad">Velocidad</label>
                                     <select id="pref-velocidad">
-                                        <option>Velocidad: lenta</option>
-                                        <option selected>Velocidad: normal</option>
-                                        <option>Velocidad: rápida</option>
+                                        <option>Velocidad: 0,75×</option>
+                                        <option selected>Velocidad: 1× (normal)</option>
+                                        <option>Velocidad: 1,25×</option>
                                     </select>
                                 </div>
                             </div>
@@ -333,12 +365,17 @@
 
                     <form class="ficha-formulario" novalidate>
                         <div class="campo">
+                            <label for="ficha-nombre">Nombre o apodo (opcional)</label>
+                            <input type="text" id="ficha-nombre" name="nombre" autocomplete="off">
+                        </div>
+                        <div class="campo">
                             <label for="ficha-comunicacion">Cómo me comunico (señas, texto, voz)</label>
                             <input type="text" id="ficha-comunicacion" name="comunicacion" autocomplete="off">
                         </div>
                         <div class="campo">
-                            <label for="ficha-condiciones">Condiciones o medicinas que tomo</label>
-                            <input type="text" id="ficha-condiciones" name="condiciones" autocomplete="off">
+                            <label for="ficha-condiciones">Indicaciones para quien me ayude (opcional)</label>
+                            <input type="text" id="ficha-condiciones" name="condiciones" autocomplete="off" aria-describedby="ayuda-condiciones">
+                            <p class="ayuda-campo" id="ayuda-condiciones">No es necesario escribir diagnósticos. Todo es voluntario y se guarda solo en este dispositivo.</p>
                         </div>
                         <div class="campo">
                             <label for="ficha-alergias">Alergias importantes</label>
@@ -393,17 +430,32 @@
 
                 <div class="tarjetas-pasos">
                     <article class="tarjeta tarjeta-paso">
-                        <div class="caja-imagen caja-video">Ejemplo en video corto (30 s)</div>
+                        <video class="caja-video" controls muted playsinline preload="none"
+                            poster="../assets/videos/sismo-1.jpg"
+                            aria-label="Video de 30 segundos sin sonido: 1. Agáchate">
+                            <source src="../assets/videos/sismo-1.mp4" type="video/mp4">
+                            Tu navegador no puede reproducir este video.
+                        </video>
                         <h3 class="paso-titulo">1. Agáchate</h3>
                         <p>Baja al piso y protege tu cabeza con los brazos.</p>
                     </article>
                     <article class="tarjeta tarjeta-paso">
-                        <div class="caja-imagen caja-video">Ejemplo en video corto (30 s)</div>
+                        <video class="caja-video" controls muted playsinline preload="none"
+                            poster="../assets/videos/sismo-2.jpg"
+                            aria-label="Video de 30 segundos sin sonido: 2. Cúbrete">
+                            <source src="../assets/videos/sismo-2.mp4" type="video/mp4">
+                            Tu navegador no puede reproducir este video.
+                        </video>
                         <h3 class="paso-titulo">2. Cúbrete</h3>
                         <p>Métete bajo una mesa firme o junto a una pared interior.</p>
                     </article>
                     <article class="tarjeta tarjeta-paso">
-                        <div class="caja-imagen caja-video">Ejemplo en video corto (30 s)</div>
+                        <video class="caja-video" controls muted playsinline preload="none"
+                            poster="../assets/videos/sismo-3.jpg"
+                            aria-label="Video de 30 segundos sin sonido: 3. Espera y sal">
+                            <source src="../assets/videos/sismo-3.mp4" type="video/mp4">
+                            Tu navegador no puede reproducir este video.
+                        </video>
                         <h3 class="paso-titulo">3. Espera y sal</h3>
                         <p>Espera a que pare el temblor y sal con calma.</p>
                     </article>
@@ -428,10 +480,10 @@
                 <div class="bloque-indeci">
 
                     <div class="indeci-cabecera">
-                        <img src="../assets/icons/channels4_profile.jpg" alt="" width="64" height="64">
+                        <img src="../assets/icons/favicon.png" alt="" width="64" height="64">
                         <div>
-                            <p><strong>INDECI</strong></p>
-                            <p class="detalle">Hoy 14:32 · Lima Centro</p>
+                            <p><strong>SIMULACIÓN · Alerta360</strong></p>
+                            <p class="detalle">Emisor del ejercicio · Zona de ejemplo: Lima Centro</p>
                         </div>
                     </div>
                     <h3>SISMO</h3>
@@ -467,6 +519,7 @@
                         <input type="button" value="◀ Atrás" id="boton-atras">
                         <input type="button" class="boton-principal" value="Siguiente ▶" id="boton-siguiente">
                     </div>
+                    <input type="button" value="▶ Escuchar este paso" id="boton-escuchar-paso" class="boton-escuchar-paso">
                 </div>
             </div>
 
@@ -484,7 +537,7 @@
 
                 <div class="recordatorio">
                     <h2>Recordatorio</h2>
-                    <p>Si pasan 30 segundos sin acción, se repite la instrucción</p>
+                    <p>Opcional: actívalo en Mi perfil y, si pasan 30 segundos sin acción, se repite la instrucción</p>
                 </div>
             </div>
 
@@ -544,7 +597,8 @@
 
                     </div>
                     
-                    <h2 class="opciones-pasos" id="ruta-pasos">Ruta en texto (paso a paso)</h2>
+                    <h2 class="opciones-pasos" id="ruta-pasos">Ruta de ejemplo (paso a paso)</h2>
+                    <p class="nota-ejemplo">Ejemplo de práctica: la ruta no usa tu ubicación real.</p>
                     <div class="opciones-pasos">
                         
                         <input type="button" value="1. Avanza 50 m al norte (vibración: avanzar)">
@@ -569,13 +623,11 @@
                         <div class="zoom-mapa">
                             <input type="button" value="+" aria-label="Acercar mapa">
                             <input type="button" value="−" aria-label="Alejar mapa">
+                            <input type="button" value="⟲" aria-label="Restablecer mapa" title="Restablecer mapa">
                         </div>
 
                     </div>
-                    <div class="ubicacion-mapa">
-                        <input type="button" id="boton-mi-ubicacion" class="boton-principal" value="📍 Usar mi ubicación">
-                        <p id="estado-ubicacion" role="status"></p>
-                    </div>
+                    
                     <h2 class="titulo-descripcion">Descripción del mapa en texto</h2>
                     <div class="descripcion-mapa-texto">
                         <p>...</p>
@@ -717,7 +769,7 @@
         <section id="familiares"><!--Familiares-->
             <h2>Seguimiento de mis familiares</h2>
             <div class="alerta">
-                <h3>Alerta activa: SISMO · Lima Centro · 14:32</h3>
+                <h3>SIMULACIÓN · Alerta activa de ejemplo: SISMO · Lima Centro · 14:32</h3>
             </div>
             <div class="columnas">
 
@@ -784,7 +836,11 @@
 
             <div class="indicaciones">
                 <h2>Cómo acompañar a tu familiar (según su discapacidad)</h2>
-                <p>...</p>
+                <ul class="lista-acompanar">
+                    <li><strong>Discapacidad auditiva:</strong> ponte de frente, habla claro sin gritar o escribe el mensaje; usa gestos y señas simples.</li>
+                    <li><strong>Discapacidad visual:</strong> preséntate, ofrece tu brazo y describe el camino y los obstáculos en voz alta.</li>
+                    <li><strong>Dificultades para comprender:</strong> da una sola instrucción a la vez, con frases cortas, y repítela con calma.</li>
+                </ul>
             </div>
                 
         </section>
@@ -874,10 +930,10 @@
             </div>
 
             <div class="indeci-cabecera">
-                <img src="../assets/icons/channels4_profile.jpg" alt="" width="64" height="64">
+                <img src="../assets/icons/favicon.png" alt="" width="64" height="64">
                 <div>
-                    <p><strong>INDECI</strong></p>
-                    <p class="detalle">Hoy 15:10 · Lima Centro</p>
+                    <p><strong>SIMULACIÓN · Alerta360</strong></p>
+                    <p class="detalle">Emisor del ejercicio · Zona de ejemplo: Lima Centro</p>
                 </div>
             </div>
 
@@ -910,7 +966,7 @@
     </main>
     
     <footer>
-        <p>Emite: INDECI · IGP · Defensa Civil — Contacto · Accesibilidad · Privacidad</p>
+        <p>Alerta360 es un ejercicio de práctica: no emite alertas reales. En una emergencia, sigue las indicaciones de INDECI y de las autoridades.</p>
         <p>&copy; 2026 Alerta360. Todos los derechos reservados.</p>
     </footer>
     <script src="../js/main.js"></script>
