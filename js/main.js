@@ -1,5 +1,3 @@
-// Alerta360 · Menú principal
-// El hover y el teclado (Tab) los resuelve el CSS; aquí solo va el botón Menú y la tecla Esc.
 const menu = document.querySelector('.menu-principal');
 const botonMenu = menu.querySelector('.menu-boton');
 
@@ -8,18 +6,15 @@ function cerrarMenu() {
   botonMenu.setAttribute('aria-expanded', 'false');
 }
 
-// Botón Menú (pantallas pequeñas): muestra u oculta la lista
 botonMenu.addEventListener('click', () => {
   const abierta = menu.classList.toggle('abierta');
   botonMenu.setAttribute('aria-expanded', String(abierta));
 });
 
-// Al elegir una opción, el menú se cierra
 menu.querySelectorAll('.menu-lista a').forEach((enlace) => {
   enlace.addEventListener('click', cerrarMenu);
 });
 
-// Esc cierra el panel abierto (o la lista en el celular)
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   const item = document.activeElement.closest('.menu-item') || menu.querySelector('.menu-item:hover');
@@ -30,7 +25,6 @@ document.addEventListener('keydown', (e) => {
   cerrarMenu();
 });
 
-// El panel vuelve a abrirse normalmente cuando el cursor o el foco salen de la sección
 menu.querySelectorAll('.menu-item').forEach((item) => {
   item.addEventListener('mouseleave', () => item.classList.remove('cerrado'));
   item.addEventListener('focusout', (e) => {
@@ -38,11 +32,6 @@ menu.querySelectorAll('.menu-item').forEach((item) => {
   });
 });
 
-
-// =====================================================================
-// HU-11 · Simulacro: seguir instrucciones numeradas de una en una
-// =====================================================================
-// Los pasos del simulacro. Para cambiar un texto o una imagen, edita aquí.
 const pasosSimulacro = [
   {
     texto: 'Agáchate y cúbrete bajo una mesa firme',
@@ -77,9 +66,9 @@ if (panelPasos) {
   const botonSiguiente = document.getElementById('boton-siguiente');
 
   const total = pasosSimulacro.length;
-  let pasoActual = 0;          // 0 = primer paso
+  let pasoActual = 0;
   let terminado = false;
-  let repaso = false;            // HU-34: true cuando se pulsa "Ver otra vez"
+  let repaso = false;
 
   function mostrarPaso() {
     const paso = pasosSimulacro[pasoActual];
@@ -90,13 +79,11 @@ if (panelPasos) {
     imagenPaso.src = paso.imagen;
     imagenPaso.alt = paso.alt;
 
-    // Barra de progreso: visual y para el lector de pantalla
     barra.setAttribute('aria-valuenow', pasoActual + 1);
     barraRelleno.style.width = `${((pasoActual + 1) / total) * 100}%`;
 
-    // CA04: en el primer paso no se puede retroceder; en el último se puede finalizar
     botonAtras.disabled = pasoActual === 0;
-    // Si "Atrás" tenía el foco y se desactiva, el foco pasa a "Siguiente" (no se pierde)
+
     if (botonAtras.disabled && document.activeElement === botonAtras) botonSiguiente.focus();
     botonSiguiente.value = pasoActual === total - 1 ? 'Finalizar ✓' : 'Siguiente ▶';
   }
@@ -110,15 +97,14 @@ if (panelPasos) {
     botonAtras.disabled = false;
   }
 
-  // CA03: solo se avanza al pulsar el botón (sin saltos automáticos)
   botonSiguiente.addEventListener('click', () => {
-    if (terminado) {             // "Ver otra vez": vuelve al paso 1 en modo repaso
+    if (terminado) {
       terminado = false;
       repaso = true;
       pasoActual = 0;
     } else if (pasoActual < total - 1) {
       pasoActual++;
-    } else {                     // "Finalizar" en el último paso
+    } else {
       mostrarFinal();
       return;
     }
@@ -126,7 +112,7 @@ if (panelPasos) {
   });
 
   botonAtras.addEventListener('click', () => {
-    if (terminado) {             // desde el final, vuelve al último paso
+    if (terminado) {
       terminado = false;
     } else if (pasoActual > 0) {
       pasoActual--;
@@ -134,7 +120,6 @@ if (panelPasos) {
     mostrarPaso();
   });
 
-  // Para el botón "Iniciar simulacro": vuelve al paso 1
   window.reiniciarSimulacro = function () {
     terminado = false;
     repaso = false;
@@ -142,50 +127,42 @@ if (panelPasos) {
     mostrarPaso();
   };
 
-  mostrarPaso();                 // CA01: al cargar, muestra "Paso 1 de 3"
+  mostrarPaso();
 }
 
-
-// =====================================================================
-// HU-17 · Mi perfil: elegir, probar y guardar mis preferencias
-// =====================================================================
 const CLAVE_PREFERENCIAS = 'alerta360-preferencias';
 
-// Valores iniciales: los mismos que trae marcados el HTML
 const PREFERENCIAS_INICIALES = {
   perfil: 'Auditivo',
   vibracion: true,
   luz: true,
   voz: false,
   texto: true,
-  tamano: 20,        // px; 20 = tamaño normal de la página
+  tamano: 20,
   contraste: false,
-  vistaSimple: false,   // HU-14: oculta menús secundarios y adornos
-  recordatorio: false,  // HU-37: el recordatorio de 30 s es opcional (apagado)
-  frasesCalma: true     // HU-35: las frases de calma se pueden desactivar
+  vistaSimple: false,
+  recordatorio: false,
+  frasesCalma: true
 };
 
-// Lee lo guardado en el navegador (si no hay nada o no se puede, usa los iniciales)
 function leerPreferencias() {
   try {
     const guardado = localStorage.getItem(CLAVE_PREFERENCIAS);
     if (guardado) return { ...PREFERENCIAS_INICIALES, ...JSON.parse(guardado) };
-  } catch (error) { /* almacenamiento bloqueado: se usan los valores iniciales */ }
+  } catch (error) {  }
   return { ...PREFERENCIAS_INICIALES };
 }
 
-// Lee un texto en voz alta, si el navegador lo permite
 function leerEnVoz(texto) {
   if (!('speechSynthesis' in window)) return false;
   window.speechSynthesis.cancel();
   const voz = new SpeechSynthesisUtterance(texto);
   voz.lang = 'es-PE';
-  voz.rate = 0.9;                    // un poco más lento, para entender mejor
+  voz.rate = 0.9;
   window.speechSynthesis.speak(voz);
   return true;
 }
 
-// Aplica a TODA la página las preferencias guardadas
 function aplicarPreferenciasPagina(pref) {
   document.documentElement.style.setProperty('--tam-letra', `${(pref.tamano / 20) * 100}%`);
   document.documentElement.classList.toggle('alto-contraste', pref.contraste);
@@ -210,7 +187,7 @@ if (perfil) {
     recordatorio: document.getElementById('sw-recordatorio'),
     frasesCalma: document.getElementById('sw-frases-calma')
   };
-  // Si el HTML no tiene alguno de los interruptores nuevos, se ignora
+
   Object.keys(controles).forEach((clave) => { if (!controles[clave]) delete controles[clave]; });
   const marcado = (clave) => (controles[clave] ? controles[clave].checked : PREFERENCIAS_INICIALES[clave]);
   const poner = (clave, valor) => { if (controles[clave]) controles[clave].checked = valor; };
@@ -223,7 +200,6 @@ if (perfil) {
   const instruccionVista = vistaPrevia.querySelector('.vista-previa-salir');
   const botonEscuchar = vistaPrevia.querySelector('.telefono input[type="button"]');
 
-  // Mensaje de estado (el lector de pantalla lo anuncia solo)
   const mensaje = document.createElement('p');
   mensaje.className = 'mensaje-perfil';
   mensaje.setAttribute('role', 'status');
@@ -231,8 +207,6 @@ if (perfil) {
 
   function avisar(texto) { mensaje.textContent = texto; }
 
-  // ----- 1. Perfil rápido: Auditivo, Visual, Cognitivo, Combinado -----
-  // Cada perfil activa de una vez los canales que más le sirven
   const CANALES_POR_PERFIL = {
     Auditivo:  { vibracion: true, luz: true,  voz: false, texto: true },
     Visual:    { vibracion: true, luz: false, voz: true,  texto: false },
@@ -242,7 +216,6 @@ if (perfil) {
   const grupoPerfiles = perfil.querySelector('.perfil-config .tarjetas');
   const tarjetasPerfil = [...grupoPerfiles.querySelectorAll('.tarjeta')];
 
-  // Para teclado y lector de pantalla: funcionan como opciones de radio
   grupoPerfiles.setAttribute('role', 'radiogroup');
   grupoPerfiles.setAttribute('aria-label', 'Perfil rápido');
 
@@ -253,7 +226,7 @@ if (perfil) {
       const elegida = nombrePerfil(tarjeta) === nombre;
       tarjeta.classList.toggle('seleccionada', elegida);
       tarjeta.setAttribute('aria-checked', String(elegida));
-      tarjeta.tabIndex = elegida ? 0 : -1;   // Tab entra al grupo por la opción elegida
+      tarjeta.tabIndex = elegida ? 0 : -1;
     });
   }
 
@@ -275,7 +248,7 @@ if (perfil) {
         elegirPerfil(tarjeta);
         return;
       }
-      // Flechas: pasan a la opción vecina y la eligen (como los radios nativos)
+
       const paso = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
       if (!paso) return;
       e.preventDefault();
@@ -285,7 +258,6 @@ if (perfil) {
     });
   });
 
-  // Lo que el usuario tiene marcado ahora (aunque no lo haya guardado)
   function leerControles() {
     const elegida = tarjetasPerfil.find((t) => t.classList.contains('seleccionada'));
     return {
@@ -315,17 +287,16 @@ if (perfil) {
     poner('frasesCalma', pref.frasesCalma);
   }
 
-  // CA02: la vista previa refleja los cambios ANTES de guardarlos
   function actualizarVistaPrevia() {
     const pref = leerControles();
-    // Tamaño relativo a lo ya aplicado en la página, para no ampliarlo dos veces
+
     vistaPrevia.style.setProperty('--escala-vista', pref.tamano / preferenciasGuardadas.tamano);
     vistaPrevia.classList.toggle('alto-contraste', pref.contraste);
     instruccionVista.innerHTML = pref.texto
       ? '<strong>SALIR de forma segura</strong>'
       : 'Sal del edificio con calma por la escalera y dirígete a la zona segura más cercana.';
     controles.tamano.setAttribute('aria-valuetext', `${pref.tamano} píxeles`);
-    // Parte izquierda de la barra en azul marino (como en el wireframe)
+
     const min = Number(controles.tamano.min), max = Number(controles.tamano.max);
     controles.tamano.style.setProperty('--relleno', `${((pref.tamano - min) / (max - min)) * 100}%`);
   }
@@ -335,13 +306,11 @@ if (perfil) {
     control.addEventListener('change', actualizarVistaPrevia);
   });
 
-  // Reproducción voluntaria de audio: "▶ Escuchar" lee el aviso de ejemplo
   botonEscuchar.addEventListener('click', () => {
     const texto = `Simulación de Alerta360. Sismo. Gravedad alta. ${instruccionVista.textContent}`;
     if (!leerEnVoz(texto)) avisar('Tu navegador no puede leer el aviso en voz alta.');
   });
 
-  // "Probar configuración": simula el aviso con los canales elegidos
   botonProbar.addEventListener('click', () => {
     const pref = leerControles();
     const probados = [];
@@ -353,7 +322,7 @@ if (perfil) {
     if (pref.luz) {
       probados.push('destellos de luz');
       const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      // Como máximo 1 destello por segundo (WCAG 2.3.1 permite hasta 3)
+
       const veces = sinMovimiento ? 1 : 3;
       for (let i = 0; i < veces; i++) {
         setTimeout(() => telefono.classList.add('destello'), i * 1000);
@@ -371,7 +340,6 @@ if (perfil) {
       : 'No elegiste ningún canal. Activa al menos uno para recibir avisos.');
   });
 
-  // CA03 y CA04: guardar en este navegador o avisar si no se puede
   botonGuardar.addEventListener('click', () => {
     const pref = leerControles();
     preferenciasGuardadas = pref;
@@ -385,10 +353,9 @@ if (perfil) {
     }
   });
 
-  // CA05: restablecer pide confirmación y vuelve a los valores iniciales
   if (botonRestablecer) botonRestablecer.addEventListener('click', () => {
     if (!window.confirm('¿Quieres volver a la configuración inicial? Se perderán tus preferencias guardadas.')) return;
-    try { localStorage.removeItem(CLAVE_PREFERENCIAS); } catch (error) { /* nada que borrar */ }
+    try { localStorage.removeItem(CLAVE_PREFERENCIAS); } catch (error) {  }
     preferenciasGuardadas = { ...PREFERENCIAS_INICIALES };
     ponerControles(preferenciasGuardadas);
     aplicarPreferenciasPagina(preferenciasGuardadas);
@@ -396,12 +363,10 @@ if (perfil) {
     avisar('Se restableció la configuración inicial.');
   });
 
-  ponerControles(preferenciasGuardadas);   // al cargar, muestra lo guardado
+  ponerControles(preferenciasGuardadas);
   actualizarVistaPrevia();
 }
 
-// Las preferencias se aplican en la práctica: si "Voz" está guardada,
-// el simulacro lee cada paso al pulsar Siguiente o Atrás
 ['boton-siguiente', 'boton-atras'].forEach((id) => {
   const boton = document.getElementById(id);
   if (!boton) return;
@@ -412,11 +377,6 @@ if (perfil) {
   });
 });
 
-
-// =====================================================================
-// Prepárate: elegir Sismo, Incendio o Inundación (con video de 30 s)
-// =====================================================================
-// Cada paso tiene: título, texto, nombre del video y lo que dice el video
 var PASOS_POR_EMERGENCIA = {
   'Sismo': [
     { titulo: '1. Agáchate', texto: 'Baja al piso y protege tu cabeza con los brazos.', video: 'sismo-1',
@@ -450,7 +410,6 @@ if (preparate) {
   var botonesEmergencia = preparate.querySelectorAll('.selector-emergencia button');
   var tarjetasPaso = preparate.querySelectorAll('.tarjeta-paso');
 
-  // Debajo de cada video se agrega "Texto del video" (para quien no puede verlo)
   for (var tp = 0; tp < tarjetasPaso.length; tp++) {
     var textoVideo = document.createElement('details');
     textoVideo.className = 'texto-video';
@@ -458,7 +417,6 @@ if (preparate) {
     tarjetasPaso[tp].appendChild(textoVideo);
   }
 
-  // Pone en las 3 tarjetas el título, texto, video y texto del video
   function mostrarEmergencia(emergencia) {
     var pasos = PASOS_POR_EMERGENCIA[emergencia];
     for (var i = 0; i < tarjetasPaso.length; i++) {
@@ -468,7 +426,7 @@ if (preparate) {
       tarjeta.querySelector('p').textContent = paso.texto;
 
       var video = tarjeta.querySelector('video');
-      if (video) {                    // solo si el HTML ya tiene la etiqueta <video>
+      if (video) {
         video.pause();
         video.poster = '../assets/videos/' + paso.video + '.jpg';
         video.src = '../assets/videos/' + paso.video + '.mp4';
@@ -487,7 +445,7 @@ if (preparate) {
 
   for (var be = 0; be < botonesEmergencia.length; be++) {
     botonesEmergencia[be].addEventListener('click', function () {
-      // Solo un botón queda presionado (aria-pressed lo anuncia el lector)
+
       for (var i = 0; i < botonesEmergencia.length; i++) {
         botonesEmergencia[i].setAttribute('aria-pressed', botonesEmergencia[i] === this ? 'true' : 'false');
       }
@@ -495,26 +453,21 @@ if (preparate) {
     });
   }
 
-  // Al abrir la página se muestra Sismo
   mostrarEmergencia('Sismo');
 }
 
-
-// =====================================================================
-// W-10 · Mi ficha de apoyo: ver vista previa y guardar la ficha
-// =====================================================================
 var ficha = document.getElementById('ficha-apoyo');
 
 if (ficha) {
-  // Los 4 campos, con el título que se muestra en la vista previa
+
   var todosLosCampos = [
-    { id: 'ficha-nombre', titulo: 'Nombre' },                       // HU-43: opcional
+    { id: 'ficha-nombre', titulo: 'Nombre' },
     { id: 'ficha-comunicacion', titulo: 'Cómo me comunico' },
     { id: 'ficha-condiciones', titulo: 'Indicaciones para quien me ayude' },
     { id: 'ficha-alergias', titulo: 'Alergias' },
     { id: 'ficha-contacto', titulo: 'Persona a quien llamar' }
   ];
-  // Solo se usan los campos que existen en el HTML
+
   var camposFicha = [];
   for (var cf = 0; cf < todosLosCampos.length; cf++) {
     if (document.getElementById(todosLosCampos[cf].id)) {
@@ -523,24 +476,21 @@ if (ficha) {
   }
 
   var botonesFicha = ficha.querySelectorAll('.acciones button');
-  var botonGuardarFicha = botonesFicha[0];   // "Guardar ficha"
-  var botonVerVista = botonesFicha[1];       // "Ver vista previa"
+  var botonGuardarFicha = botonesFicha[0];
+  var botonVerVista = botonesFicha[1];
   var interruptorCompartir = ficha.querySelector('.interruptor input');
   var cajaVista = ficha.querySelector('.vista-ayuda');
   var lineasGrises = ficha.querySelector('.lineas-vista');
 
-  // Lugar donde se escribe la vista previa (se crea una sola vez)
   var contenidoVista = document.createElement('div');
   contenidoVista.className = 'contenido-vista';
   cajaVista.appendChild(contenidoVista);
 
-  // Mensaje debajo de los botones (role="status": el lector lo anuncia)
   var mensajeFicha = document.createElement('p');
   mensajeFicha.className = 'mensaje-ficha';
   mensajeFicha.setAttribute('role', 'status');
   ficha.querySelector('.acciones').after(mensajeFicha);
 
-  // Devuelve true si el usuario escribió algo en al menos un campo
   function fichaTieneDatos() {
     for (var i = 0; i < camposFicha.length; i++) {
       var valor = document.getElementById(camposFicha[i].id).value.trim();
@@ -551,10 +501,9 @@ if (ficha) {
     return false;
   }
 
-  // Escribe en el recuadro lo que verá la persona que ayuda
   function mostrarVistaPrevia() {
-    contenidoVista.innerHTML = '';          // borra la vista anterior
-    lineasGrises.style.display = 'none';    // oculta las líneas grises
+    contenidoVista.innerHTML = '';
+    lineasGrises.style.display = 'none';
 
     for (var i = 0; i < camposFicha.length; i++) {
       var valor = document.getElementById(camposFicha[i].id).value.trim();
@@ -566,7 +515,7 @@ if (ficha) {
       var titulo = document.createElement('strong');
       titulo.textContent = camposFicha[i].titulo + ': ';
       parrafo.appendChild(titulo);
-      // textContent muestra el texto tal cual (más seguro que innerHTML)
+
       parrafo.appendChild(document.createTextNode(valor));
       contenidoVista.appendChild(parrafo);
     }
@@ -579,7 +528,6 @@ if (ficha) {
     }
   }
 
-  // Botón "Ver vista previa"
   botonVerVista.addEventListener('click', function () {
     if (!fichaTieneDatos()) {
       mensajeFicha.textContent = 'Completa al menos un campo para ver la vista previa.';
@@ -589,7 +537,6 @@ if (ficha) {
     mensajeFicha.textContent = 'Así verá tu ficha la persona que te ayude.';
   });
 
-  // Botón "Guardar ficha": guarda los datos en este navegador
   botonGuardarFicha.addEventListener('click', function () {
     if (!fichaTieneDatos()) {
       mensajeFicha.textContent = 'Completa al menos un campo antes de guardar.';
@@ -610,14 +557,12 @@ if (ficha) {
     }
   });
 
-  // Si cambia el interruptor y ya hay vista previa, se actualiza
   interruptorCompartir.addEventListener('change', function () {
     if (contenidoVista.innerHTML !== '') {
       mostrarVistaPrevia();
     }
   });
 
-  // Al abrir la página: si hay una ficha guardada, se vuelve a llenar
   try {
     var guardado = localStorage.getItem('alerta360-ficha');
     if (guardado) {
@@ -631,23 +576,14 @@ if (ficha) {
       mostrarVistaPrevia();
     }
   } catch (error) {
-    // Si el navegador no deja leer, la ficha empieza vacía
+
   }
 }
 
-
-// =====================================================================
-// Zonas seguras · Mapa de Google Maps
-// - Al tocar una zona de la lista, el mapa muestra su marcador.
-// - En celular: pide la ubicación al abrir la página.
-// - En computadora: no muestra tu ubicación hasta que pulses
-//   "Usar mi ubicación".
-// El navegador SIEMPRE pide permiso antes de dar la ubicación.
-// =====================================================================
 var mapaZonas = document.getElementById('mapa-zonas');
 
 if (mapaZonas) {
-  // Las zonas seguras, en el mismo orden que los botones de la lista
+
   var zonasSeguras = [
     { nombre: 'Parque de la Exposición', latitud: -12.0617, longitud: -77.0366 },
     { nombre: 'Plaza San Martín', latitud: -12.0517, longitud: -77.0346 },
@@ -658,8 +594,6 @@ if (mapaZonas) {
   var botonMiUbicacion = document.getElementById('boton-mi-ubicacion');
   var estadoUbicacion = document.getElementById('estado-ubicacion');
 
-  // Si el HTML no tiene el párrafo de mensajes del mapa, se crea uno debajo del mapa
-  // (así la página no falla aunque se quite el botón "Usar mi ubicación")
   if (!estadoUbicacion) {
     estadoUbicacion = document.createElement('p');
     estadoUbicacion.id = 'estado-ubicacion';
@@ -677,21 +611,12 @@ if (mapaZonas) {
   var descripcionMapa = document.querySelector('.descripcion-mapa-texto p');
   var botonesZoom = document.querySelectorAll('.zoom-mapa input');
 
-  // Lo que muestra el mapa ahora
-  var centroMapa = '-12.0612,-77.0380';   // Lima Centro
+  var centroMapa = '-12.0612,-77.0380';
   var zoomMapa = 14;
-  var conMarcador = false;                // false = solo el mapa, sin marcador
-  var miUbicacion = null;                 // se llena cuando el usuario da permiso
-  var destinoRuta = null;                 // "lat,lng" de la zona elegida cuando hay ruta
+  var conMarcador = false;
+  var miUbicacion = null;
+  var destinoRuta = null;
 
-
-  // Vuelve a dibujar el mapa.
-  // q= pone un marcador en el punto; ll= solo centra el mapa (sin marcador)
-  // Para que el cambio sea fluido, el mapa nuevo se carga en un segundo
-  // iframe invisible. Mientras carga, el mapa actual se agranda o se achica
-  // (efecto de acercar o alejar) y, cuando el nuevo está listo, aparece
-  // con un fundido. Así no se ve la pantalla en blanco al recargar.
-  // efecto: 'acercar', 'alejar' o nada.
   function dibujarMapa(efecto) {
     var parametro = 'll=';
     if (conMarcador) {
@@ -700,13 +625,11 @@ if (mapaZonas) {
     var direccion = 'https://maps.google.com/maps?' + parametro + centroMapa +
                     '&z=' + zoomMapa + '&output=embed';
 
-    // Con ruta: desde mi ubicación (saddr) hasta la zona (daddr), a pie (dirflg=w)
     if (destinoRuta && miUbicacion) {
       direccion = 'https://maps.google.com/maps?saddr=' + miUbicacion.latitud.toFixed(5) + ',' +
                   miUbicacion.longitud.toFixed(5) + '&daddr=' + destinoRuta + '&dirflg=w&output=embed';
     }
 
-    // Si había un mapa a medio cargar (clics muy seguidos), se descarta
     var pendiente = mapaZonas.parentElement.querySelector('iframe.mapa-cargando');
     if (pendiente) {
       pendiente.remove();
@@ -715,7 +638,7 @@ if (mapaZonas) {
     var mapaViejo = mapaZonas;
     var mapaNuevo = mapaViejo.cloneNode(false);
     mapaNuevo.removeAttribute('id');
-    // El nuevo no debe heredar el efecto de zoom del anterior (pasaba con clics seguidos)
+
     mapaNuevo.classList.remove('mapa-acercando', 'mapa-alejando');
     mapaNuevo.classList.add('mapa-cargando');
     mapaNuevo.src = direccion;
@@ -733,18 +656,17 @@ if (mapaZonas) {
         return;
       }
       cambiado = true;
-      mapaNuevo.title = mapaViejo.title;              // conserva la descripción actualizada
-      mapaNuevo.classList.remove('mapa-cargando');   // aparece con fundido
+      mapaNuevo.title = mapaViejo.title;
+      mapaNuevo.classList.remove('mapa-cargando');
       mapaNuevo.id = 'mapa-zonas';
       mapaViejo.removeAttribute('id');
       mapaZonas = mapaNuevo;
       setTimeout(function () { mapaViejo.remove(); }, 450);
     }
     mapaNuevo.addEventListener('load', mostrarNuevo);
-    setTimeout(mostrarNuevo, 4000);   // por si el mapa tarda demasiado
+    setTimeout(mostrarNuevo, 4000);
   }
 
-  // Distancia en metros entre dos puntos (fórmula de Haversine)
   function distanciaEnMetros(lat1, lon1, lat2, lon2) {
     var radioTierra = 6371000;
     var dLat = (lat2 - lat1) * Math.PI / 180;
@@ -755,7 +677,6 @@ if (mapaZonas) {
     return Math.round(radioTierra * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
   }
 
-  // Escribe la distancia a cada zona (por ejemplo, "850 m" o "2.3 km")
   function textoDistancia(metros) {
     if (metros < 1000) {
       return metros + ' m';
@@ -763,7 +684,6 @@ if (mapaZonas) {
     return (metros / 1000).toFixed(1) + ' km';
   }
 
-  // Marca la zona elegida en la lista y muestra su marcador en el mapa
   function mostrarZona(indice) {
     var zona = zonasSeguras[indice];
 
@@ -771,13 +691,11 @@ if (mapaZonas) {
       botonesZona[i].setAttribute('aria-pressed', i === indice ? 'true' : 'false');
     }
 
-    // Si ya sabemos dónde está la persona, se dibuja la ruta hasta la zona
     if (miUbicacion) {
       trazarRuta(zona);
       return;
     }
-    // Si no, se pide la ubicación (el navegador pregunta) y luego se dibuja la ruta.
-    // Mientras tanto, o si no da permiso, se muestra solo el marcador de la zona.
+
     if ('geolocation' in navigator) {
       navigator.geolocation.getCurrentPosition(function (posicion) {
         guardarUbicacion(posicion);
@@ -805,13 +723,12 @@ if (mapaZonas) {
                                   'permite usar tu ubicación (solo se envía a Google Maps para dibujar el mapa).';
   }
 
-  // Dibuja en el mapa la ruta a pie desde la ubicación de la persona hasta la zona
   function trazarRuta(zona) {
     destinoRuta = zona.latitud + ',' + zona.longitud;
     dibujarMapa();
 
     var metros = distanciaEnMetros(miUbicacion.latitud, miUbicacion.longitud, zona.latitud, zona.longitud);
-    var minutos = Math.max(1, Math.round(metros / 80));   // a pie: unos 80 m por minuto
+    var minutos = Math.max(1, Math.round(metros / 80));
 
     mapaZonas.title = 'Mapa con la ruta a pie desde tu ubicación hasta ' + zona.nombre;
     descripcionMapa.textContent = 'El mapa muestra la ruta a pie desde tu ubicación hasta ' + zona.nombre +
@@ -819,15 +736,12 @@ if (mapaZonas) {
       minutos + ' min caminando). Sigue la ruta paso a paso y las referencias cercanas.';
     estadoUbicacion.textContent = 'Ruta hasta ' + zona.nombre + ' lista.';
 
-    // Enlace para abrir la misma ruta en Google Maps (con indicaciones de voz en el celular)
     enlaceRuta.href = 'https://www.google.com/maps/dir/?api=1&origin=' + miUbicacion.latitud.toFixed(5) + ',' +
                       miUbicacion.longitud.toFixed(5) + '&destination=' + destinoRuta + '&travelmode=walking';
     enlaceRuta.textContent = 'Abrir la ruta a ' + zona.nombre + ' en Google Maps';
     enlaceRuta.hidden = false;
   }
 
-  // Conecta cada botón de zona con su marcador
-  // (cada botón guarda su número de zona en data-zona: 0, 1 o 2)
   for (var z = 0; z < botonesZona.length && z < zonasSeguras.length; z++) {
     botonesZona[z].setAttribute('data-zona', z);
     botonesZona[z].addEventListener('click', function () {
@@ -835,8 +749,6 @@ if (mapaZonas) {
     });
   }
 
-  // Cuando el navegador entrega la ubicación
-  // Guarda la ubicación y escribe la distancia a cada zona en la lista
   function guardarUbicacion(posicion) {
     miUbicacion = {
       latitud: posicion.coords.latitude,
@@ -861,7 +773,6 @@ if (mapaZonas) {
     conMarcador = true;
     dibujarMapa();
 
-    // Cuál es la zona más cercana
     var masCercana = 0;
     var menorDistancia = Infinity;
     for (var i = 0; i < zonasSeguras.length && i < botonesZona.length; i++) {
@@ -887,7 +798,6 @@ if (mapaZonas) {
     }
   }
 
-  // Cuando no se pudo obtener la ubicación
   function ubicacionNoDisponible(error) {
     if (error.code === 1) {
       estadoUbicacion.textContent = 'No diste permiso para usar tu ubicación. ' +
@@ -898,7 +808,6 @@ if (mapaZonas) {
     }
   }
 
-  // Pide la ubicación al navegador (aparece la ventana de permiso)
   function pedirUbicacion() {
     if (!('geolocation' in navigator)) {
       estadoUbicacion.textContent = 'Este navegador no puede mostrar tu ubicación.';
@@ -906,17 +815,15 @@ if (mapaZonas) {
     }
     estadoUbicacion.textContent = 'Buscando tu ubicación…';
     navigator.geolocation.getCurrentPosition(ubicacionEncontrada, ubicacionNoDisponible, {
-      enableHighAccuracy: true,   // usa el GPS si está disponible
-      timeout: 15000              // espera como máximo 15 segundos
+      enableHighAccuracy: true,
+      timeout: 15000
     });
   }
 
-  // El botón de ubicación es opcional: si no está en el HTML, no se usa
   if (botonMiUbicacion) {
     botonMiUbicacion.addEventListener('click', pedirUbicacion);
   }
 
-  // Botones + y − del mapa
   if (botonesZoom.length >= 2) {
     botonesZoom[0].addEventListener('click', function () {
       if (zoomMapa < 20) {
@@ -932,7 +839,6 @@ if (mapaZonas) {
     });
   }
 
-  // HU-33: "Restablecer" vuelve a la vista inicial de Lima Centro
   if (botonesZoom.length >= 3) {
     botonesZoom[2].addEventListener('click', function () {
       destinoRuta = null;
@@ -951,7 +857,6 @@ if (mapaZonas) {
     });
   }
 
-  // ----- Buscar un distrito o dirección -----
   var campoBusqueda = document.querySelector('.barra-direccion');
   var botonBuscar = document.querySelector('.boton-busqueda input');
 
@@ -984,7 +889,6 @@ if (mapaZonas) {
     }
   });
 
-  // ----- Ruta paso a paso -----
   var botonesRuta = document.querySelectorAll('.opciones-pasos input[type="button"]');
   var avisoBloqueo = document.querySelector('.ruta-alternativa p');
   var referencias = document.querySelector('.referencias p');
@@ -1004,7 +908,6 @@ if (mapaZonas) {
   ];
   var usandoAlternativa = false;
 
-  // Escribe los pasos de la ruta elegida y los deja sin marcar
   function ponerRuta(pasos) {
     for (var i = 0; i < botonesRuta.length; i++) {
       botonesRuta[i].value = pasos[i];
@@ -1013,14 +916,12 @@ if (mapaZonas) {
     llegada.hidden = true;
   }
 
-  // Al tocar un paso, se marca como hecho (✓). Al completar los 3, llegaste.
   for (var r = 0; r < botonesRuta.length; r++) {
     botonesRuta[r].setAttribute('aria-pressed', 'false');
     botonesRuta[r].addEventListener('click', function () {
       var hecho = this.getAttribute('aria-pressed') === 'true';
       this.setAttribute('aria-pressed', hecho ? 'false' : 'true');
 
-      // Paso con vibración: el celular vibra para indicar "avanzar"
       if (!hecho && this.value.indexOf('vibración') !== -1 && 'vibrate' in navigator) {
         navigator.vibrate([300, 150, 300]);
       }
@@ -1039,10 +940,9 @@ if (mapaZonas) {
       }
     });
   }
-  llegada.hidden = true;   // "Llegaste al lugar seguro" aparece al completar la ruta
+  llegada.hidden = true;
   llegada.setAttribute('role', 'status');
 
-  // "Escuchar ruta": lee los pasos y las referencias en voz alta
   botonEscucharRuta.addEventListener('click', function () {
     var texto = 'Ruta a la zona segura. ';
     for (var i = 0; i < botonesRuta.length; i++) {
@@ -1054,7 +954,6 @@ if (mapaZonas) {
     }
   });
 
-  // "Ruta alternativa": cambia a otra ruta si el camino está bloqueado
   botonRutaAlternativa.addEventListener('click', function () {
     usandoAlternativa = !usandoAlternativa;
     if (usandoAlternativa) {
@@ -1070,19 +969,11 @@ if (mapaZonas) {
     }
   });
 
-  // Al abrir la página
   descripcionMapa.textContent = 'El mapa muestra Lima Centro, donde están las 3 zonas seguras. ' +
                                 'Toca una zona de la lista para ver su marcador.';
-  // HU-05: el ejercicio no usa la posición real salvo que la persona
-  // lo pida con el botón "Usar mi ubicación (opcional)", en PC o celular.
+
 }
 
-
-// =====================================================================
-// Ayudas comunes para los bloques siguientes
-// =====================================================================
-
-// Crea un mensaje de estado debajo de un elemento (el lector lo anuncia)
 function crearMensaje(despuesDe, clase) {
   var mensaje = document.createElement('p');
   mensaje.className = 'mensaje-estado ' + (clase || '');
@@ -1091,7 +982,6 @@ function crearMensaje(despuesDe, clase) {
   return mensaje;
 }
 
-// Hora actual como texto "14:32"
 function horaActual() {
   var ahora = new Date();
   var minutos = ahora.getMinutes();
@@ -1101,7 +991,6 @@ function horaActual() {
   return ahora.getHours() + ':' + minutos;
 }
 
-// Guarda y lee datos del navegador sin que la página falle si está bloqueado
 function guardarDato(clave, valor) {
   try {
     localStorage.setItem(clave, JSON.stringify(valor));
@@ -1116,18 +1005,14 @@ function leerDato(clave) {
     if (texto) {
       return JSON.parse(texto);
     }
-  } catch (error) { /* sin datos */ }
+  } catch (error) {  }
   return null;
 }
 
-
-// =====================================================================
-// W-01 · Instrucciones sin conexión: Sismo, Incendio, Inundación
-// =====================================================================
 var instrucciones = document.getElementById('instrucciones-sin-conexion');
 
 if (instrucciones) {
-  // Para cada emergencia: texto del paso, imagen y su texto alternativo
+
   var pasosInstrucciones = {
     'Sismo': [
       { texto: '1. Agáchate y cúbrete', imagen: 'agachate-fondo.png', alt: 'Pictograma: persona agachada bajo una mesa' },
@@ -1166,16 +1051,12 @@ if (instrucciones) {
   }
 }
 
-
-// =====================================================================
-// W-02 · Mi perfil: "Ya vi el aviso" en la vista previa
-// =====================================================================
 var botonYaVi = document.querySelector('#vista-previa-simulacro input[value="Ya vi el aviso"]');
 
 if (botonYaVi) {
   botonYaVi.addEventListener('click', function () {
     if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();      // detiene la voz si estaba leyendo
+      window.speechSynthesis.cancel();
     }
     var mensajePerfil = document.querySelector('.mensaje-perfil');
     if (mensajePerfil) {
@@ -1184,15 +1065,10 @@ if (botonYaVi) {
   });
 }
 
-
-// =====================================================================
-// W-08 · Avisos accesibles: frases en pantalla grande y preferencias
-// =====================================================================
 var avisos = document.getElementById('avisos-accesibles');
 
 if (avisos) {
-  // ----- Frases en pantalla grande -----
-  // Se usa <dialog>: tapa la página, se cierra con "Cerrar" o con Escape
+
   var pantallaFrase = document.createElement('dialog');
   pantallaFrase.className = 'pantalla-frase';
   pantallaFrase.innerHTML =
@@ -1211,13 +1087,12 @@ if (avisos) {
   var campoFraseNueva = document.getElementById('texto-frase');
   var botonAgregarFrase = document.getElementById('boton-agregar-frase');
 
-  // Un solo listener para todas las frases (también las que agregue el usuario)
   contenedorFrases.addEventListener('click', function (evento) {
     var boton = evento.target.closest('button');
     if (!boton) {
       return;
     }
-    // Botón ✕ de una frase propia: la quita
+
     if (boton.classList.contains('quitar-frase')) {
       boton.parentElement.remove();
       guardarFrasesPropias();
@@ -1225,13 +1100,12 @@ if (avisos) {
       return;
     }
     fraseGrande.textContent = boton.textContent.trim();
-    // "Escríbeme aquí" muestra además un cuadro para que la otra persona escriba
+
     campoEscribir.hidden = boton.textContent.indexOf('Escríbeme') === -1;
     campoEscribir.value = '';
     pantallaFrase.showModal();
   });
 
-  // Crea una frase propia: botón con la frase + botón ✕ para quitarla
   function crearFrasePropia(texto) {
     var caja = document.createElement('div');
     caja.className = 'frase-propia';
@@ -1281,7 +1155,6 @@ if (avisos) {
     });
   }
 
-  // ----- Preferencias del aviso -----
   var interruptoresAviso = avisos.querySelectorAll('.preferencias input[type="checkbox"]');
   var cajaVideo = avisos.querySelector('.medio-aviso .caja-video');
   var subtitulos = avisos.querySelector('.subtitulos');
@@ -1293,7 +1166,6 @@ if (avisos) {
   var botonGuardarAvisos = botonesAvisos[1];
   var mensajeAvisos = crearMensaje(avisos.querySelector('.acciones'));
 
-  // Muestra u oculta el video y los subtítulos según los interruptores
   function aplicarMedios() {
     cajaVideo.hidden = !interruptoresAviso[0].checked;
     subtitulos.hidden = !interruptoresAviso[1].checked;
@@ -1301,7 +1173,6 @@ if (avisos) {
   interruptoresAviso[0].addEventListener('change', aplicarMedios);
   interruptoresAviso[1].addEventListener('change', aplicarMedios);
 
-  // "▶ Escuchar muestra": lee un aviso de ejemplo con la voz y velocidad elegidas
   botonMuestra.addEventListener('click', function () {
     if (!('speechSynthesis' in window)) {
       mensajeAvisos.textContent = 'Tu navegador no puede leer avisos en voz alta.';
@@ -1336,7 +1207,6 @@ if (avisos) {
     }
   });
 
-  // "Guardar": guarda las preferencias de los avisos
   botonGuardarAvisos.addEventListener('click', function () {
     var datos = {
       video: interruptoresAviso[0].checked,
@@ -1352,7 +1222,6 @@ if (avisos) {
     }
   });
 
-  // Al abrir la página: recupera lo guardado
   var avisosGuardados = leerDato('alerta360-avisos');
   if (avisosGuardados) {
     interruptoresAviso[0].checked = avisosGuardados.video;
@@ -1360,14 +1229,13 @@ if (avisos) {
     selectIdioma.value = avisosGuardados.idioma;
     selectVoz.value = avisosGuardados.voz;
     selectVelocidad.value = avisosGuardados.velocidad;
-    // Si se guardó una opción que ya no existe, vuelve a la normal
+
     if (selectVelocidad.value === '') {
       selectVelocidad.selectedIndex = 1;
     }
   }
   aplicarMedios();
 
-  // Frases propias guardadas
   var frasesGuardadas = leerDato('alerta360-frases');
   if (frasesGuardadas) {
     for (var fg = 0; fg < frasesGuardadas.length; fg++) {
@@ -1376,16 +1244,12 @@ if (avisos) {
   }
 }
 
-
-// =====================================================================
-// W-03 · Simulacro: lista completa, iniciar y ajustar preferencias
-// =====================================================================
 var botonLista = document.querySelector('.lista-instrucciones input');
 var botonIniciar = document.querySelector('.botones-simulacro .boton-principal');
 var botonAjustar = document.querySelector('.botones-simulacro input:not(.boton-principal)');
 
 if (botonLista && botonIniciar && botonAjustar) {
-  // ----- "Abrir lista completa": muestra todos los pasos a la vez -----
+
   var listaCompleta = document.createElement('ol');
   listaCompleta.className = 'lista-completa';
   listaCompleta.id = 'lista-completa-simulacro';
@@ -1405,29 +1269,26 @@ if (botonLista && botonIniciar && botonAjustar) {
     botonLista.value = listaCompleta.hidden ? 'Abrir lista completa' : 'Cerrar lista';
   });
 
-  // ----- "Iniciar simulacro": vuelve al paso 1 y mide el tiempo -----
   var resultado = document.querySelector('.simulacro-resultado p');
   var panelSimulacro = document.querySelector('.pasos-simulacro');
   var inicioSimulacro = null;
   var temporizador = null;
 
-  // Si pasan 30 s sin pulsar nada, se repite la instrucción (como dice el recordatorio)
   function reiniciarRecordatorio() {
     clearTimeout(temporizador);
-    // HU-37: solo si la persona activó el recordatorio en Mi perfil
+
     if (inicioSimulacro === null || !leerPreferencias().recordatorio) {
       return;
     }
     temporizador = setTimeout(function () {
       var texto = panelSimulacro.querySelector('.paso-texto').textContent;
       var instruccion = panelSimulacro.querySelector('.paso-texto strong');
-      instruccion.textContent = texto;          // vuelve a anunciarla (aria-live)
+      instruccion.textContent = texto;
       leerEnVoz('Recuerda: ' + texto);
       reiniciarRecordatorio();
     }, 30000);
   }
 
-  // HU-21: antes de empezar, una ventana explica que es solo un ejercicio
   var avisoInicio = document.createElement('dialog');
   avisoInicio.className = 'pantalla-frase aviso-inicio';
   avisoInicio.setAttribute('aria-labelledby', 'titulo-aviso-inicio');
@@ -1463,7 +1324,6 @@ if (botonLista && botonIniciar && botonAjustar) {
     botonesAvisoInicio[0].focus();
   });
 
-  // HU-04: "Escuchar este paso" lee el mismo paso que se ve en pantalla
   var botonEscucharPaso = document.getElementById('boton-escuchar-paso');
   if (botonEscucharPaso) {
     botonEscucharPaso.addEventListener('click', function () {
@@ -1475,8 +1335,6 @@ if (botonLista && botonIniciar && botonAjustar) {
     });
   }
 
-  // Cada vez que pulsa Siguiente o Atrás se reinicia el recordatorio.
-  // Al terminar, se muestra el resultado con el tiempo y los canales.
   document.getElementById('boton-siguiente').addEventListener('click', function () {
     reiniciarRecordatorio();
     if (inicioSimulacro !== null && panelSimulacro.querySelector('h3').textContent === 'Simulacro completado') {
@@ -1495,7 +1353,6 @@ if (botonLista && botonIniciar && botonAjustar) {
   });
   document.getElementById('boton-atras').addEventListener('click', reiniciarRecordatorio);
 
-  // ----- "Ajustar preferencias": lleva a Mi perfil -----
   botonAjustar.addEventListener('click', function () {
     var perfilSeccion = document.getElementById('mi-perfil');
     perfilSeccion.scrollIntoView({ behavior: 'smooth' });
@@ -1506,10 +1363,6 @@ if (botonLista && botonIniciar && botonAjustar) {
   });
 }
 
-
-// =====================================================================
-// W-05 · Contactos de confianza (máximo 5)
-// =====================================================================
 var seccionContactos = document.getElementById('contactos');
 
 if (seccionContactos) {
@@ -1522,7 +1375,6 @@ if (seccionContactos) {
   var botonGuardarContactos = seccionContactos.querySelector('.guardar-contactos input');
   var casillaUbicacion = document.getElementById('compartir-ubicacion');
 
-  // Lee los contactos que se ven en la lista
   function leerContactos() {
     var filas = listaContactos.querySelectorAll('.fila.contacto');
     var contactos = [];
@@ -1537,7 +1389,6 @@ if (seccionContactos) {
     return contactos;
   }
 
-  // Crea una fila de contacto igual a las del HTML
   function crearFilaContacto(contacto) {
     var fila = document.createElement('div');
     fila.className = 'fila contacto';
@@ -1574,7 +1425,6 @@ if (seccionContactos) {
     return fila;
   }
 
-  // Un solo listener para todos los botones Quitar / Reenviar (también los nuevos)
   listaContactos.addEventListener('click', function (evento) {
     var boton = evento.target;
     if (!boton.classList.contains('accion')) {
@@ -1594,7 +1444,6 @@ if (seccionContactos) {
     }
   });
 
-  // "Enviar invitación": revisa los datos y agrega el contacto como Pendiente
   botonInvitar.addEventListener('click', function () {
     var nombre = campoNombre.value.trim();
     var celular = campoCelular.value.trim();
@@ -1605,7 +1454,7 @@ if (seccionContactos) {
       campoNombre.focus();
       return;
     }
-    // Celular de 9 dígitos que empieza en 9, o un correo con @
+
     var esCelularValido = /^9\d{8}$/.test(celular.replace(/\s/g, ''));
     var esCorreoValido = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(celular);
     if (!esCelularValido && !esCorreoValido) {
@@ -1629,7 +1478,6 @@ if (seccionContactos) {
     campoRelacion.value = '';
   });
 
-  // "Guardar cambios": guarda la lista y la casilla de privacidad
   botonGuardarContactos.addEventListener('click', function () {
     var datos = { contactos: leerContactos(), compartirUbicacion: casillaUbicacion.checked };
     if (guardarDato('alerta360-contactos', datos)) {
@@ -1639,7 +1487,6 @@ if (seccionContactos) {
     }
   });
 
-  // Al abrir la página: si hay contactos guardados, se muestran esos
   var contactosGuardados = leerDato('alerta360-contactos');
   if (contactosGuardados) {
     var filasViejas = listaContactos.querySelectorAll('.fila.contacto');
@@ -1653,10 +1500,6 @@ if (seccionContactos) {
   }
 }
 
-
-// =====================================================================
-// W-11 · Pedir ayuda sin hablar (SIMULACIÓN: no se contacta a nadie real)
-// =====================================================================
 var pedirAyuda = document.getElementById('pedir-ayuda');
 
 if (pedirAyuda) {
@@ -1667,12 +1510,11 @@ if (pedirAyuda) {
   var estadoAyuda = pedirAyuda.querySelector('.estado-mensaje');
   var botonCancelar = pedirAyuda.querySelector('.cancelar-boton');
   var solicitudActiva = false;
-  var solicitudPendiente = null;   // si no hay internet, se guarda aquí
+  var solicitudPendiente = null;
 
   estadoAyuda.setAttribute('role', 'status');
   estadoAyuda.textContent = 'Estado: elige el tipo de ayuda que necesitas.';
 
-  // Revisa si la ficha de apoyo está guardada y se puede compartir
   function textoDeFicha() {
     var ficha = leerDato('alerta360-ficha');
     if (ficha && ficha.compartir) {
@@ -1695,7 +1537,7 @@ if (pedirAyuda) {
 
   for (var ba = 0; ba < botonesAyuda.length; ba++) {
     botonesAyuda[ba].addEventListener('click', function () {
-      var tipo = this.textContent.trim().toLowerCase();       // "bomberos", "ambulancia"...
+      var tipo = this.textContent.trim().toLowerCase();
       for (var i = 0; i < botonesAyuda.length; i++) {
         botonesAyuda[i].setAttribute('aria-pressed', botonesAyuda[i] === this ? 'true' : 'false');
       }
@@ -1706,14 +1548,12 @@ if (pedirAyuda) {
     });
   }
 
-  // Cuando vuelve el internet, se envía la solicitud guardada
   window.addEventListener('online', function () {
     if (solicitudPendiente) {
       enviarSolicitud(solicitudPendiente);
     }
   });
 
-  // "Cancelar": pide confirmación para evitar cancelar por error
   botonCancelar.addEventListener('click', function () {
     if (!solicitudActiva) {
       estadoAyuda.textContent = 'Estado: no hay ninguna solicitud activa.';
@@ -1730,10 +1570,6 @@ if (pedirAyuda) {
   });
 }
 
-
-// =====================================================================
-// W-06 · Familiares: enviar una frase lista
-// =====================================================================
 var botonesFamilia = document.querySelectorAll('#enviar-frase input[type="button"]');
 
 if (botonesFamilia.length > 0) {
@@ -1752,10 +1588,6 @@ if (botonesFamilia.length > 0) {
   }
 }
 
-
-// =====================================================================
-// W-12 · Mis lugares: editar, agregar y guardar
-// =====================================================================
 var misLugares = document.getElementById('mis-lugares');
 
 if (misLugares) {
@@ -1764,7 +1596,6 @@ if (misLugares) {
   var botonGuardarLugares = misLugares.querySelector('.agregar-lugares');
   var mensajeLugares = crearMensaje(misLugares.querySelector('.boton-agregar-lugares'));
 
-  // Cada lugar tiene un h3 (nombre) y un p (dirección) dentro de .opciones-lugares > div
   function datosDeLugar(lugar) {
     return {
       nombre: lugar.querySelector('h3'),
@@ -1773,7 +1604,6 @@ if (misLugares) {
     };
   }
 
-  // HU-41: cada lugar se asocia a un escenario de ejemplo (Sismo, Incendio, Inundación)
   function ponerEscenario(lugar, escenario) {
     var partes = datosDeLugar(lugar);
     if (!partes.escenario) {
@@ -1791,7 +1621,6 @@ if (misLugares) {
     ponerEscenario(listaLugares.children[le], 'Sismo');
   }
 
-  // "Editar" cambia el nombre y la dirección por campos; "Listo" los guarda
   listaLugares.addEventListener('click', function (evento) {
     var boton = evento.target;
     if (!boton.classList.contains('editar')) {
@@ -1849,10 +1678,9 @@ if (misLugares) {
     }
   });
 
-  // Crea un lugar con la misma estructura que los del HTML
   function crearLugar(nombre, direccion) {
     var lugar = document.createElement('div');
-    lugar.className = 'ubicacion1';      // usa el mismo estilo que los demás
+    lugar.className = 'ubicacion1';
     lugar.innerHTML =
       '<div class="icono"><img src="../assets/icons/ubicacion.png" alt=""></div>' +
       '<div class="lugar-ubicacion1"><h3 class="nombre-ubicacion1"></h3><p class="descripcion-ubicacion1"></p></div>' +
@@ -1862,7 +1690,6 @@ if (misLugares) {
     return lugar;
   }
 
-  // "+ Agregar lugar": agrega uno nuevo y lo abre para editar (máximo 5)
   botonAgregarLugar.addEventListener('click', function () {
     if (listaLugares.children.length >= 5) {
       mensajeLugares.textContent = 'Puedes tener hasta 5 lugares.';
@@ -1871,10 +1698,9 @@ if (misLugares) {
     var nuevo = crearLugar('Nuevo lugar', 'Escribe la dirección');
     listaLugares.appendChild(nuevo);
     ponerEscenario(nuevo, 'Sismo');
-    nuevo.querySelector('.editar').click();     // se abre en modo edición
+    nuevo.querySelector('.editar').click();
   });
 
-  // "Guardar": guarda los lugares y qué avisos recibe
   botonGuardarLugares.addEventListener('click', function () {
     if (listaLugares.querySelector('.campo-lugar')) {
       mensajeLugares.textContent = 'Termina de editar (pulsa «Listo») antes de guardar.';
@@ -1898,7 +1724,6 @@ if (misLugares) {
     }
   });
 
-  // Al abrir la página: recupera los lugares guardados
   var lugaresGuardados = leerDato('alerta360-lugares');
   if (lugaresGuardados) {
     listaLugares.innerHTML = '';
@@ -1912,10 +1737,6 @@ if (misLugares) {
   }
 }
 
-
-// =====================================================================
-// W-13 · Fin de la emergencia: "Entendido"
-// =====================================================================
 var botonEntendido = document.querySelector('.boton-entendido');
 
 if (botonEntendido) {

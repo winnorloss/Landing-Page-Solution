@@ -1,50 +1,18 @@
-/* ==========================================================
-   Alerta360 · styles.css
-   Ordenado por wireframe, en el mismo orden que index.html.
-   Cada bloque lleva su propio @media (responsive).
-   En VS Code se pliega con la flechita junto al número de línea.
-
-   Colores: guía de estilos 4.1.1 y mockups finales (4.6.1).
-   Regla 60/30/10: fondo gris azulado · tarjetas azul claro o blanco
-   · énfasis en azul marino (y ámbar solo para avisos).
-
-   ÍNDICE
-   0  Base (paleta y tipografía)
-   1  Componentes compartidos
-   2  Cabecera
-   3  W-01 Inicio
-   4  W-07 Instrucciones esenciales (sin conexión)
-   5  W-02 Mi perfil de avisos
-   6  W-08 Avisos accesibles
-   7  W-03 Simulacro y vista previa
-   8  W-09 Ejemplos cortos (Prepárate)
-   9  W-04 Zonas seguras y rutas
-   10 W-05 Contactos de confianza
-   11 W-06 Seguimiento de familiares
-   12 Pie de página
-   W-10 Ficha de apoyo · W-11 Pedir ayuda sin hablar · W-12 Mis lugares
-   W-13 Fin de la emergencia
-   ========================================================== */
-
-
-/* #region 0 · BASE */
-
-
 :root {
-  --azul: #12365A;          /* navegación, títulos, botón primario */
-  --azul-oscuro: #0B2742;   /* botón primario pulsado, paneles de video */
-  --azul-claro: #E4EDF5;    /* tarjetas, paneles, pestaña activa */
-  --fondo: #F3F6F9;         /* fondo de la página */
+  --azul: #12365A;
+  --azul-oscuro: #0B2742;
+  --azul-claro: #E4EDF5;
+  --fondo: #F3F6F9;
   --blanco: #FFFFFF;
-  --pizarra: #475569;       /* texto secundario y descripciones */
-  --gris: #64748B;          /* bordes de campos, interruptor apagado */
-  --linea: #D3DEEA;         /* separadores suaves entre filas */
-  --ambar: #FFB547;         /* avisos e instrucción prioritaria */
-  --verde: #166534;         /* «A salvo», confirmaciones */
-  --rojo: #9B2C2C;          /* «Necesita ayuda», errores */
+  --pizarra: #475569;
+  --gris: #64748B;
+  --linea: #D3DEEA;
+  --ambar: #FFB547;
+  --verde: #166534;
+  --rojo: #9B2C2C;
 
-  --radio: 16px;            /* tarjetas y paneles */
-  --radio-control: 10px;    /* botones y campos */
+  --radio: 16px;
+  --radio-control: 10px;
 }
 
 html {
@@ -76,7 +44,6 @@ main {
 
 section { margin-bottom: 48px; }
 
-/* Foco de teclado: contorno azul marino separado por una franja blanca */
 a:focus-visible,
 input[type="text"]:focus-visible,
 input[type="range"]:focus-visible,
@@ -92,13 +59,7 @@ select:focus-visible {
 }
 
 *,*::before, *::after{box-sizing: border-box;}
-/* #endregion */
 
-
-/* #region 1 · COMPONENTES COMPARTIDOS */
-
-/* Botones (input y button): por defecto, botón secundario
-   (azul claro con borde y texto azul marino) */
 input[type="button"],
 button {
   padding: 12px 24px;
@@ -128,7 +89,6 @@ button:focus-visible {
   box-shadow: 0 0 0 2px var(--blanco);
 }
 
-/* Enlaces con forma de botón */
 .boton {
   display: inline-flex;
   align-items: center;
@@ -153,7 +113,6 @@ button:focus-visible {
   box-shadow: 0 0 0 2px var(--blanco);
 }
 
-/* Botón principal: azul marino con texto blanco (12,35:1) */
 .boton-principal,
 input[type="button"].boton-principal {
   background: var(--azul);
@@ -163,11 +122,10 @@ input[type="button"].boton-principal {
 .boton-principal:hover,
 input[type="button"].boton-principal:hover { background: var(--azul-oscuro); }
 
-/* Hover state: el botón cambia de color suavemente y se eleva un poco */
 input[type="button"],
 button,
 .boton {
-  /* 0.35 s con una curva que frena al final: el movimiento se ve más suave */
+
   transition: background-color 0.35s ease, color 0.35s ease,
               transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1),
               box-shadow 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -177,11 +135,10 @@ button,
   input[type="button"]:hover,
   button:hover,
   .boton:hover {
-    transform: translateY(-2px) scale(1.04);   /* sube y se agranda un 4 % */
+    transform: translateY(-2px) scale(1.04);
   }
 }
 
-/* Al hacer clic vuelve a bajar (sensación de presionar) */
 input[type="button"]:active,
 button:active,
 .boton:active {
@@ -189,7 +146,6 @@ button:active,
   box-shadow: none;
 }
 
-/* Los botones desactivados no reaccionan al cursor */
 input[type="button"]:disabled,
 button:disabled {
   transform: none;
@@ -203,7 +159,6 @@ button:disabled {
   margin-top: 16px;
 }
 
-/* Tarjetas: azul claro, sin borde, esquinas redondeadas */
 .tarjetas {
   display: grid;
   gap: 20px;
@@ -240,12 +195,10 @@ button:disabled {
   .tarjetas.cuatro { grid-template-columns: 1fr; }
 }
 
-/* Bloques de wireframe (Instrucciones, Avisos, Prepárate) */
 .bloque-wireframe { margin: 32px 0; }
 .bloque-wireframe h2 { margin: 0 0 8px; }
 .bloque-wireframe h2 + p { margin: 0; color: var(--pizarra); }
 
-/* Pestañas Sismo / Incendio / Inundación */
 .selector-emergencia {
   display: flex;
   flex-wrap: wrap;
@@ -265,7 +218,6 @@ button:disabled {
   color: var(--blanco);
 }
 
-/* Hover: fondo azul marino para que el texto blanco se lea */
 .selector-emergencia button:hover {
   background: var(--azul);
   border-color: var(--azul);
@@ -307,7 +259,6 @@ button:disabled {
 
 .caja-cuadrada { max-width: 140px; aspect-ratio: 1 / 1; }
 
-/* Marcador de imagen del wireframe: caja con una X (tonos de la paleta) */
 .mapa img,
 .pictograma,
 .indeci-cabecera img,
@@ -319,7 +270,6 @@ button:disabled {
     var(--blanco);
 }
 
-/* Video: panel azul oscuro con texto blanco, como en los mockups */
 .caja-video {
   aspect-ratio: 16 / 9;
   background: var(--azul-oscuro);
@@ -329,11 +279,7 @@ button:disabled {
 @media (max-width: 700px) {
   .tarjetas-pasos { grid-template-columns: 1fr; }
 }
-/* #endregion */
 
-
-/* #region 2 · CABECERA */
-/* Franja azul marino con texto blanco (mockups 4.6.1) */
 .cabecera {
   display: flex;
   align-items: center;
@@ -367,7 +313,6 @@ button:disabled {
   border-radius: 4px;
 }
 
-/* En la franja oscura, el foco usa un contorno blanco */
 .cabecera a:focus-visible,
 .cabecera button:focus-visible {
   outline: 3px solid var(--blanco);
@@ -375,7 +320,6 @@ button:disabled {
   box-shadow: none;
 }
 
-/* ---------- Menú principal con paneles desplegables ---------- */
 .menu-principal { display: flex; align-items: center; gap: 12px; }
 
 .menu-lista,
@@ -394,8 +338,6 @@ button:disabled {
   white-space: nowrap;
 }
 
-/* Estado activo: pastilla azul claro, texto azul marino en negrita
-   y una línea azul marino bajo la etiqueta */
 .menu-enlace::after {
   content: "";
   position: absolute;
@@ -414,8 +356,6 @@ button:disabled {
 .menu-item:hover > .menu-enlace::after,
 .menu-item:focus-within > .menu-enlace::after { transform: scaleX(1); }
 
-/* Panel: se abre con el cursor (:hover) o con el teclado (:focus-within).
-   El padding-top hace de puente para que no se cierre al bajar el cursor. */
 .menu-panel {
   position: absolute;
   top: 100%;
@@ -430,9 +370,8 @@ button:disabled {
 }
 .menu-item:hover > .menu-panel,
 .menu-item:focus-within > .menu-panel { opacity: 1; visibility: visible; transform: none; }
-.menu-item.cerrado > .menu-panel { opacity: 0; visibility: hidden; } /* Esc (js/main.js) */
+.menu-item.cerrado > .menu-panel { opacity: 0; visibility: hidden; }
 
-/* El último panel se alinea por la derecha para no salirse de la pantalla */
 .menu-item:last-child > .menu-panel { left: auto; right: 0; }
 
 .menu-panel li { background: var(--blanco); border-inline: 1px solid var(--linea); }
@@ -450,7 +389,6 @@ button:disabled {
 .menu-panel a:focus-visible { background: var(--azul-claro); }
 .menu-panel a:focus-visible { outline-color: var(--azul); }
 
-/* «Comenzar»: texto blanco en negrita sobre la franja azul */
 .menu-principal .boton-comenzar {
   padding: 8px 24px;
   border-color: transparent;
@@ -468,7 +406,6 @@ button:disabled {
 }
 .menu-principal .menu-boton:hover { background: var(--azul-claro); color: var(--azul); }
 
-/* Pantallas pequeñas: botón Menú y lista con todas las subsecciones visibles */
 @media (max-width: 1179px) {
   .cabecera { flex-wrap: wrap; }
   .menu-principal .menu-boton { display: inline-flex; }
@@ -507,10 +444,7 @@ button:disabled {
   .menu-panel li:last-child { padding: 0; border: none; background: transparent; }
   .menu-panel a { color: var(--pizarra); }
 }
-/* #endregion */
 
-
-/* #region 3 · W-01 INICIO */
 .mapa-inicio {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -527,7 +461,6 @@ button:disabled {
 .texto-inicio p  { margin: 0 0 24px; font-size: 1.125rem; color: var(--pizarra); }
 .texto-inicio .boton { margin: 0 12px 12px 0; }
 
-/* Ojo: la clase .mapa también la usa Zonas seguras */
 .mapa img {
   display: block;
   max-width: 100%;
@@ -539,13 +472,9 @@ button:disabled {
 @media (max-width: 700px) {
   .mapa-inicio { grid-template-columns: minmax(0, 1fr); }
 }
-/* #endregion */
 
-
-/* #region 4 · W-07 INSTRUCCIONES ESENCIALES (sin conexión) */
 .tarjeta-paso .paso-texto { font-size: 1.25rem; font-weight: 700; color: var(--azul); }
 
-/* Franja de confirmación: azul claro con texto verde oscuro */
 .barra-info {
   margin: 24px 0 0;
   padding: 14px 16px;
@@ -557,10 +486,7 @@ button:disabled {
   font-weight: 700;
   text-align: left;
 }
-/* #endregion */
 
-
-/* #region 5 · W-02 MI PERFIL DE AVISOS */
 .titulo-miperfil{
   font-size: 2rem;
   margin-top: 0;
@@ -576,7 +502,7 @@ button:disabled {
   gap: 32px;
   align-items: stretch;
 }
-/* 1. Perfil rápido: el seleccionado en azul marino, el resto con borde */
+
 .perfil-config .tarjetas { gap: 10px; }
 .perfil-config .tarjeta {
   padding: 16px 8px;
@@ -585,7 +511,7 @@ button:disabled {
 }
 .perfil-config .tarjeta.seleccionada { background: var(--azul); }
 .perfil-config .tarjeta.seleccionada h3 { color: var(--blanco); }
-/* Las tarjetas de perfil se pueden elegir con clic o teclado */
+
 .perfil-config .tarjeta { cursor: pointer; transition: background-color 0.2s; }
 .perfil-config .tarjeta:not(.seleccionada):hover { background: var(--blanco); }
 .perfil-config .tarjeta:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
@@ -596,7 +522,6 @@ button:disabled {
   text-align: center;
 }
 
-/* 2. Canales: texto a la izquierda, interruptor a la derecha */
 .contenedor-boton {
   display: flex;
   justify-content: space-between;
@@ -605,7 +530,6 @@ button:disabled {
   padding: 10px 0;
 }
 
-/* Interruptor: apagado gris #64748B, encendido azul marino; círculo blanco */
 .toggle {
   appearance: none;
   position: relative;
@@ -634,12 +558,10 @@ button:disabled {
 .toggle:checked::before { transform: translateX(24px); }
 .toggle:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; box-shadow: 0 0 0 2px var(--blanco); }
 
-/* 3. Tamaño de letra y contraste */
 .barra-ajuste input,
 .slider { width: 100%; accent-color: var(--azul); }
 .barra-ajuste { max-width: 520px; }
 
-/* Probar configuración / Guardar */
 .botones {
   display: flex;
   justify-content: flex-start;
@@ -649,7 +571,6 @@ button:disabled {
 }
 .botones input { min-width: 170px; }
 
-/* Vista previa en vivo (columna derecha): panel azul claro */
 #vista-previa-simulacro {
   display: flex;
   flex-direction: column;
@@ -677,7 +598,7 @@ button:disabled {
   flex: 1;
   width: 100%;
 }
-/* Contenido del aviso de ejemplo (desde ALERTA OFICIAL hacia abajo) */
+
 .telefono {
   max-width: 340px;
   min-height: 480px;
@@ -692,7 +613,6 @@ button:disabled {
 .alerta-oficial { text-align: center; font-weight: 700; color: var(--azul); }
 .telefono h4 { margin: 16px 0 4px; font-size: 1.75rem; line-height: 1.2; color: var(--azul); }
 
-/* Tarjeta de instrucción del ejemplo: azul marino con texto blanco */
 .vista-previa-salir {
   margin: 16px 0;
   padding: 32px 16px;
@@ -705,21 +625,16 @@ button:disabled {
   font-weight: 700;
 }
 
-/* HU-17: la vista previa cambia de tamaño con el control "Tamaño de letra" */
 .telefono { font-size: calc(1.125rem * var(--escala-vista, 1)); }
 .telefono h4 { font-size: calc(1.75rem * var(--escala-vista, 1)); }
 .vista-previa-salir { font-size: calc(1.5rem * var(--escala-vista, 1)); overflow-wrap: anywhere; }
 
-/* HU-17: destello de prueba (máximo 1 por segundo) */
 .telefono { border-radius: var(--radio-control); transition: background-color 0.15s; }
 .telefono.destello { background: var(--ambar); }
 
-/* HU-17: mensaje después de Probar, Guardar o Restablecer */
 .mensaje-perfil { margin: 16px 0 0; font-weight: 700; }
 .mensaje-perfil:empty { display: none; }
 
-/* HU-17: contraste alto. Cambia los colores de la guía por negro y blanco.
-   Se aplica a toda la página (en <html>) o solo a la vista previa. */
 .alto-contraste {
   --azul: #000000;
   --azul-oscuro: #000000;
@@ -734,10 +649,7 @@ button:disabled {
 @media (max-width: 800px) {
   .perfil { grid-template-columns: 1fr; }
 }
-/* #endregion */
 
-
-/* #region 6 · W-08 AVISOS ACCESIBLES */
 .avisos-rejilla {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -756,7 +668,6 @@ button:disabled {
   border-radius: var(--radio);
 }
 
-/* Subtítulos: franja azul claro debajo del video */
 .subtitulos {
   margin: 0;
   padding: 20px 24px;
@@ -809,7 +720,6 @@ button:disabled {
   white-space: nowrap;
 }
 
-/* Listas desplegables: fondo blanco, borde gris, texto azul marino */
 .bloque-wireframe select {
   width: 100%;
   min-height: 48px;
@@ -822,14 +732,12 @@ button:disabled {
   text-align: left;
 }
 
-/* Escuchar muestra / Guardar: del mismo ancho, ocupando la fila */
 .avisos-columna .acciones {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
 
-/* Interruptor de esta sección (mismos colores que el .toggle) */
 .interruptor {
   position: relative;
   display: flex;
@@ -871,7 +779,7 @@ button:disabled {
   border: none;
   border-radius: 50%;
   background: var(--blanco);
-  transition: transform 0.2s;   /* misma animación que el .toggle */
+  transition: transform 0.2s;
 }
 
 .interruptor input:checked + .interruptor-pista { background: var(--azul); border-color: var(--azul); }
@@ -887,12 +795,7 @@ button:disabled {
   .avisos-rejilla { grid-template-columns: 1fr; }
   .frases { grid-template-columns: 1fr; }
 }
-/* #endregion */
 
-
-/* #region 7 · W-03 SIMULACRO Y VISTA PREVIA */
-
-/* Franja «Esto es un simulacro»: azul claro con texto verde oscuro */
 .titulo-simulacro {
   border: none;
   border-radius: 12px;
@@ -909,7 +812,6 @@ button:disabled {
   color: var(--verde);
 }
 
-/* Fila de dos cuadros: INDECI + Pasos */
 .simulacro-cuadros {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -917,7 +819,6 @@ button:disabled {
   align-items: stretch;
 }
 
-/* Cuadro 1: INDECI (azul marino con texto blanco) */
 .bloque-indeci {
   border: none;
   border-radius: var(--radio);
@@ -952,7 +853,6 @@ button:disabled {
   font-weight: 700;
 }
 
-/* Cuadro 2: Paso 1 de 3 (azul marino con texto blanco) */
 .pasos-simulacro {
   border: none;
   border-radius: var(--radio);
@@ -963,7 +863,6 @@ button:disabled {
 
 .pasos-simulacro h3 { margin: 0; font-size: 1.25rem; color: var(--blanco); text-align: center; }
 
-/* Barra de progreso: tramo completado blanco, restante translúcido */
 .progreso {
   height: 12px;
   margin: 12px 0 20px;
@@ -1017,17 +916,16 @@ button:disabled {
 }
 
 .botones-paso input { width: 100%; }
-/* "Siguiente" (botón principal) con borde blanco para que se note sobre el panel azul */
+
 .botones-paso input[type="button"].boton-principal { border: 2px solid var(--blanco); }
-/* Sobre el panel azul, el hover invierte a blanco para seguir viéndose */
+
 .botones-paso input:not(:disabled):hover { background: var(--blanco); color: var(--azul); }
 .botones-paso input:focus-visible { outline-color: var(--blanco); box-shadow: none; }
-/* HU-11: "Atrás" desactivado en el primer paso */
+
 .botones-paso input:disabled { opacity: 0.5; cursor: not-allowed; }
-/* La barra de progreso crece suavemente al cambiar de paso */
+
 .progreso span { transition: width 0.3s ease; }
 
-/* Fila de tres cuadros: lista, consejo y recordatorio */
 .avisos-simulacro {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1050,7 +948,6 @@ button:disabled {
 .avisos-simulacro p { margin: 0; font-size: 0.95rem; color: var(--pizarra); }
 .lista-instrucciones input { width: 100%; }
 
-/* Resultado: azul claro con texto verde oscuro */
 .simulacro-resultado {
   border: none;
   border-radius: 12px;
@@ -1082,10 +979,7 @@ button:disabled {
   .avisos-simulacro { grid-template-columns: 1fr; }
   .paso-contenido { grid-template-columns: 1fr; }
 }
-/* #endregion */
 
-
-/* #region 8 · W-09 EJEMPLOS CORTOS (Prepárate) */
 #preparate h2,
 #titulo-avisos,
 #titulo-ficha {
@@ -1107,7 +1001,6 @@ button:disabled {
 .pie-preparate .acciones { margin-top: 0; }
 .pie-preparate .acciones .boton { flex: 1; }
 
-/* Tarjetas de Prepárate: título y descripción alineados a la izquierda */
 #preparate .tarjeta-paso { align-items: stretch; gap: 8px; text-align: left; }
 #preparate .paso-titulo { margin-top: 8px; }
 
@@ -1126,14 +1019,6 @@ button:disabled {
   .pie-preparate { grid-template-columns: 1fr; }
 }
 
-
-
-/* #endregion */
-
-
-/* #region 9 · W-04 ZONAS SEGURAS Y RUTAS */
-
-/* Campos de texto: fondo blanco, borde gris, texto azul marino */
 input[type="text"],
 input[type="tel"],
 input[type="search"],
@@ -1151,7 +1036,6 @@ textarea {
 input::placeholder,
 textarea::placeholder { color: var(--pizarra); }
 
-/* Campo con error (clase o atributo aria-invalid) */
 input[aria-invalid="true"],
 textarea[aria-invalid="true"] { border-color: var(--rojo); }
 
@@ -1169,8 +1053,6 @@ textarea[aria-invalid="true"] { border-color: var(--rojo); }
 }
 .busqueda-distrito .busqueda { min-width: 140px; }
 
-
-/*botones de zonas: filas blancas con nombre azul marino*/
 .opciones-zonas {
   display: flex;
   flex-direction: column;
@@ -1197,16 +1079,14 @@ textarea[aria-invalid="true"] { border-color: var(--rojo); }
   font-weight: 400;
 }
 .opciones-zonas button:hover span { color: var(--blanco); }
-/* La zona elegida va resaltada: azul claro con borde azul marino */
+
 .opciones-zonas button[aria-pressed="true"] { background: var(--azul-claro); border-color: var(--azul); }
 .opciones-zonas button[aria-pressed="true"]:hover { background: var(--azul); }
-/* Hover de las demás zonas: fondo azul marino con texto blanco */
+
 .opciones-zonas button:hover { background: var(--azul); border-color: var(--azul); color: var(--blanco); }
 .acciones-ruta .opciones-zonas,
 .acciones-ruta .escuchar-ruta { margin-bottom: 0; }
 
-
-/*botones de pasos: tarjetas azul claro sin borde*/
 .opciones-pasos {
   display: flex;
   flex-direction: column;
@@ -1228,13 +1108,9 @@ h2.opciones-pasos {
   text-align: left;
   white-space: normal;
 }
-/* Hover de los pasos: fondo azul marino con texto blanco */
+
 .opciones-pasos input[type="button"]:hover { background: var(--azul); color: var(--blanco); }
 
-
-
-
-/* «Llegaste al lugar seguro»: azul claro con texto verde oscuro */
 .confirmacion-llegada{
   margin: 0;
   padding: 15px;
@@ -1246,11 +1122,6 @@ h2.opciones-pasos {
   font-weight: 700;
 }
 .confirmacion-llegada p { margin: 0; }
-
-
-
-
-
 
 .acciones-ruta{
   display: grid;
@@ -1265,14 +1136,12 @@ h2.opciones-pasos {
   text-align: center;
 }
 
-
 .division{
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap:30px;
   align-items:stretch;
 }
-
 
 .lado-derecho-zonas{
 
@@ -1281,8 +1150,6 @@ h2.opciones-pasos {
   gap: 10px;
 }
 
-
-/* «Camino bloqueado»: aviso ámbar con texto azul marino (7,03:1) */
 .ruta-alternativa{
   display: flex;
   justify-content: flex-start;
@@ -1309,8 +1176,6 @@ h2.opciones-pasos {
 .ruta-alternativa p,
 .referencias p { margin: 0; }
 
-
-/* Lo que solo tiene Referencias */
 .referencias { margin-top: 10px; }
 .descripcion-mapa-texto-img {
   position: relative;
@@ -1321,7 +1186,6 @@ h2.opciones-pasos {
   border-radius: var(--radio);
 }
 
-/* Botones + y − del mapa */
 .zoom-mapa {
   position: absolute;
   top: 12px;
@@ -1340,7 +1204,6 @@ h2.opciones-pasos {
   object-fit: cover;
 }
 
-/* Mapa de Google Maps: ocupa todo el recuadro, igual que la imagen */
 .descripcion-mapa-texto-img iframe {
   position: absolute;
   inset: 0;
@@ -1349,14 +1212,12 @@ h2.opciones-pasos {
   border: 0;
 }
 
-/* Botón "Usar mi ubicación" y mensaje debajo del mapa */
 .ubicacion-mapa { margin-top: 12px; }
-/* El botón ocupa el ancho disponible y su texto puede bajar de línea en celulares pequeños */
+
 .ubicacion-mapa input { max-width: 100%; white-space: normal; }
 .ubicacion-mapa p { margin: 8px 0 0; font-weight: 700; }
 .ubicacion-mapa p:empty { display: none; }
 
-/* Caja de texto debajo del mapa: alto propio, no crece */
 .descripcion-mapa-texto {
   flex: 0 0 auto;
   min-height: 90px;
@@ -1376,12 +1237,6 @@ h2.opciones-pasos {
   .acciones-ruta { grid-template-columns: 1fr; }
 }
 
-
-/* #endregion */
-
-
-/* #region 10 · W-05 CONTACTOS DE CONFIANZA */
-/* Lista (columna izquierda) */
 #contactos > h2 { margin: 0 0 8px; font-size: 2rem; }
 #contactos > h2 + p { margin: 0 0 24px; color: var(--pizarra); }
 
@@ -1407,7 +1262,6 @@ h2.opciones-pasos {
 .lista-contactos .encabezado { font-weight: 700; }
 .lista-contactos .encabezado p { color: var(--pizarra); font-weight: 700; }
 
-/* Estado del contacto: texto y forma, no solo color */
 .insignia {
   display: inline-block;
   padding: 2px 14px;
@@ -1436,7 +1290,7 @@ h2.opciones-pasos {
   gap: 24px;
   align-items: stretch;
 }
-/* Formulario Agregar contacto (columna derecha) */
+
 .agregar-contacto {
   padding: 24px;
   border: none;
@@ -1463,12 +1317,10 @@ h2.opciones-pasos {
   font: inherit;
 }
 
-/* «Enviar invitación»: botón primario */
 .enviar-contacto { margin-top: 16px; }
 .enviar-contacto input { width: 100%; background: var(--azul); color: var(--blanco); }
 .enviar-contacto input:hover { background: var(--azul-oscuro); }
 
-/* Privacidad */
 .privacidad {
   margin: 24px 0;
   padding: 24px;
@@ -1494,13 +1346,9 @@ h2.opciones-pasos {
   .lista-contactos .encabezado { display: none; }
   .fila { grid-template-columns: 1fr 1fr; }
 }
-/* #endregion */
 
-
-/* #region 11 · W-06 SEGUIMIENTO DE FAMILIARES */
 #familiares > h2 { margin: 0 0 16px; font-size: 2rem; }
 
-/* «Alerta activa de ejemplo»: aviso ámbar con texto azul marino */
 .alerta{
   border: none;
   border-radius: 12px;
@@ -1555,8 +1403,6 @@ h2.opciones-pasos {
 .encabezado-estado { font-weight: 700; background: transparent; }
 .encabezado-estado p { color: var(--pizarra); }
 
-/* Estado: «A salvo» verde, «Sin respuesta» gris pizarra,
-   «Necesita ayuda» rojo oscuro. Siempre con su etiqueta escrita. */
 .estado {
   border: 1px solid currentColor;
   border-radius: 8px;
@@ -1587,17 +1433,13 @@ h2.opciones-pasos {
 .indicaciones p { margin: 0; color: var(--azul); }
 .indicaciones h2 { margin: 0 0 8px; font-size: 1.125rem; }
 
-/* Enviar frase lista */
 .enviar-frase h2 { margin: 8px 0; font-size: 1.125rem; }
 .enviar-frase input { margin: 0 8px 8px 0; }
 
 @media (max-width: 900px) {
   .columnas { grid-template-columns: 1fr; }
 }
-/* #endregion */
 
-
-/* #region 12 · PIE DE PÁGINA */
 footer {
   padding: 24px;
   border-top: 1px solid var(--azul-claro);
@@ -1606,9 +1448,7 @@ footer {
 }
 footer p { margin: 4px 0; color: var(--pizarra); font-size: 0.95rem; }
 footer a { color: var(--azul); }
-/* #endregion */
 
-/* #region W-10 · MI FICHA DE APOYO */
 .ficha-rejilla {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
@@ -1620,7 +1460,6 @@ footer a { color: var(--azul); }
 .ficha-formulario { display: grid; gap: 20px; }
 .ficha-formulario .campo label { font-weight: 700; color: var(--azul); }
 
-/* El resto del estilo de los campos viene de input[type="text"] (región 9) */
 .bloque-wireframe input[type="text"] {
   width: 100%;
   min-height: 52px;
@@ -1641,7 +1480,6 @@ footer a { color: var(--azul); }
 
 .vista-ayuda h3 { margin: 0 0 16px; font-size: 1.125rem; }
 
-/* Líneas que simulan el texto de la ficha */
 .lineas-vista { display: grid; gap: 16px; }
 
 .lineas-vista span {
@@ -1655,22 +1493,17 @@ footer a { color: var(--azul); }
 .lineas-vista span:nth-child(3n + 2) { width: 95%; }
 .lineas-vista span:nth-child(3n) { width: 90%; }
 
-/* Texto de la vista previa (lo escribe el JavaScript) */
 .contenido-vista p { margin: 0 0 12px; overflow-wrap: anywhere; }
 .contenido-vista strong { color: var(--azul); }
 .aviso-no-compartir { font-style: italic; }
 
-/* Mensaje después de Guardar o Ver vista previa */
 .mensaje-ficha { margin: 12px 0 0; font-weight: 700; }
 .mensaje-ficha:empty { display: none; }
 
 @media (max-width: 800px) {
   .ficha-rejilla { grid-template-columns: 1fr; }
 }
-/* #endregion */
 
-/* #region W-13 · FIN DE LA EMERGENCIA */
-/* «El peligro terminó»: azul claro con texto verde oscuro */
 .aviso-fin {
   margin-bottom: 24px;
   padding: 14px 16px;
@@ -1726,7 +1559,6 @@ footer a { color: var(--azul); }
 .contactos-informados h3 { margin: 0 0 8px; font-size: 1.125rem; }
 .contactos-informados p { margin: 0 0 8px; color: var(--pizarra); font-size: 0.95rem; }
 
-/* «Entendido»: botón primario */
 input.boton-entendido {
   min-width: 200px;
   margin-top: 32px;
@@ -1738,17 +1570,12 @@ input.boton-entendido:hover { background: var(--azul-oscuro); }
 @media (max-width: 800px) {
   .fin-columnas { grid-template-columns: 1fr; }
 }
-/* #endregion */
-
-   /* #region W-11 · PEDIR AYUDA SIN HABLAR */
 
 .pedir-ayuda { margin-bottom: 48px; }
 
-/* Título e introducción */
 .titulo-ayuda h2 { margin: 0 0 8px; font-size: 2rem; }
 .introduccion-ayuda { margin: 0 0 24px; font-size: 1rem; color: var(--pizarra); }
 
-/* Tres cuadros grandes: azul claro, título azul marino */
 .tipo-ayuda {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1772,7 +1599,6 @@ input.boton-entendido:hover { background: var(--azul-oscuro); }
   cursor: pointer;
 }
 
-/* Círculo del wireframe (lugar del icono) */
 .cuadro1::before,
 .cuadro2::before {
   content: "";
@@ -1792,7 +1618,6 @@ input.boton-entendido:hover { background: var(--azul-oscuro); }
 .cuadro1:hover::before,
 .cuadro2:hover::before { border-color: var(--blanco); background: var(--azul); }
 
-/* Fila: "Se enviará" */
 .confirmacion-ayuda {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1841,7 +1666,6 @@ input.boton-entendido:hover { background: var(--azul-oscuro); }
 
 .estado-mensaje { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--azul); }
 
-/* Cancelar: botón secundario */
 input.cancelar-boton {
   min-width: 200px;
   min-height: 52px;
@@ -1854,11 +1678,7 @@ input.cancelar-boton {
   .cuadro1,
   .cuadro2 { min-height: 140px; }
 }
-/* #endregion */
 
-/* #region W-12 · MIS LUGARES */
-
-/* La sección entera es un grid de 2 columnas */
 .lugares {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
@@ -1872,7 +1692,6 @@ input.cancelar-boton {
 .titulo-lugares { margin: 0 0 8px; font-size: 2rem; }
 .introduccion-lugares { margin: 0; font-size: 1rem; color: var(--pizarra); }
 
-/* Columna izquierda: lista de lugares + agregar */
 .izquierda-lugares {
   display: flex;
   flex-direction: column;
@@ -1885,7 +1704,6 @@ input.cancelar-boton {
   gap: 16px;
 }
 
-/* Cada lugar: icono | texto | Editar (fila blanca) */
 .ubicacion1,
 .ubicacion2,
 .ubicacion3 {
@@ -1920,7 +1738,6 @@ input.cancelar-boton {
 .descripcion-ubicacion2,
 .descripcion-ubicacion3 { margin: 0; font-size: 0.95rem; color: var(--pizarra); }
 
-/* Editar: botón secundario pequeño (área táctil de 44px) */
 input.editar {
   min-width: 44px;
   min-height: 44px;
@@ -1928,14 +1745,12 @@ input.editar {
   font-size: 1rem;
 }
 
-/* + Agregar lugar: secundario a lo ancho de la columna */
 input.boton-agregar {
   width: 100%;
   min-height: 52px;
   font-weight: 700;
 }
 
-/* Columna derecha: panel "Qué avisos recibo" */
 .derecha {
   padding: 24px;
   border: none;
@@ -1957,7 +1772,6 @@ input.boton-agregar {
 
 .comunicado { margin: 16px 0 0; font-size: 1rem; color: var(--pizarra); }
 
-/* Checkbox con forma de interruptor (mismos colores que el .toggle) */
 .linea-zona-actual input[type="checkbox"],
 .linea-lugares-guardados input[type="checkbox"] {
   appearance: none;
@@ -2001,7 +1815,6 @@ input.boton-agregar {
   box-shadow: 0 0 0 2px var(--blanco);
 }
 
-/* Botón Guardar: primario */
 input.agregar-lugares {
   min-width: 200px;
   min-height: 52px;
@@ -2014,8 +1827,6 @@ input.agregar-lugares:hover { background: var(--azul-oscuro); }
 @media (max-width: 800px) {
   .lugares { grid-template-columns: 1fr; }
 }
-/* #endregion */
-
 
 .tarjeta-paso .pictograma-animado {
   display: block;
@@ -2028,7 +1839,6 @@ input.agregar-lugares:hover { background: var(--azul-oscuro); }
   background: transparent;
 }
 
-/* Botón de zona: icono a la izquierda, texto a la derecha */
 .opciones-zonas .zona {
   display: flex;
   align-items: center;
@@ -2044,7 +1854,6 @@ input.agregar-lugares:hover { background: var(--azul-oscuro); }
   background: var(--azul-claro);
 }
 
-/* En la zona elegida (fondo azul claro), el círculo va en blanco */
 .opciones-zonas .zona[aria-pressed="true"] .zona-icono { background: var(--blanco); }
 
 .zona-texto { display: block; }
@@ -2056,7 +1865,6 @@ input.agregar-lugares:hover { background: var(--azul-oscuro); }
   margin: 0;
 }
 
-/* Botón con icono a la izquierda del texto (Escuchar) */
 .boton-icono {
   display: inline-flex;
   align-items: center;
@@ -2086,14 +1894,12 @@ input.agregar-lugares:hover { background: var(--azul-oscuro); }
 .cuadro1:hover .icono-ayuda,
 .cuadro2:hover .icono-ayuda { filter: brightness(0) invert(1); }
 
-/* Icono de INDECI: cuadro azul claro con el edificio */
 .indeci-cabecera img {
   padding: 12px;
   background: var(--azul-claro);
   border-radius: 12px;
 }
 
-/* Icono de salir sobre la tarjeta azul marino */
 .icono-salir {
   display: block;
   width: 40px;
@@ -2101,7 +1907,6 @@ input.agregar-lugares:hover { background: var(--azul-oscuro); }
   margin: 0 auto 12px;
 }
 
-/* Pictograma del paso: blanco directo sobre el panel azul, sin caja */
 .pasos-simulacro .pictograma {
   padding: 0;
   background: none;
@@ -2113,7 +1918,6 @@ input.agregar-lugares:hover { background: var(--azul-oscuro); }
   height: auto;
 }
 
-/* Pictograma arriba y texto debajo, todo centrado (como el mockup) */
 .pasos-simulacro .paso-contenido {
   grid-template-columns: 1fr;
   justify-items: center;
@@ -2124,16 +1928,11 @@ input.agregar-lugares:hover { background: var(--azul-oscuro); }
   width: 140px;
 }
 
-/* #region 13 · BOTONES CONECTADOS (mensajes, estados y pantallas nuevas) */
-
-/* Lo que el JavaScript oculta con "hidden" debe ocultarse aunque tenga display */
 [hidden] { display: none !important; }
 
-/* Mensajes de estado que aparecen debajo de los botones */
 .mensaje-estado { margin: 12px 0 0; font-weight: 700; color: var(--azul); }
 .mensaje-estado:empty { display: none; }
 
-/* Frase en pantalla grande (Avisos accesibles) */
 .pantalla-frase {
   width: min(90vw, 900px);
   padding: 40px 24px;
@@ -2160,11 +1959,9 @@ input.agregar-lugares:hover { background: var(--azul-oscuro); }
   font-size: 1.5rem;
 }
 
-/* Lista completa del simulacro */
 .lista-completa { margin: 16px 0 0; padding-left: 24px; }
 .lista-completa li { margin-bottom: 8px; }
 
-/* Paso de la ruta ya hecho: azul marino con franja ámbar a la izquierda */
 .opciones-pasos input[type="button"][aria-pressed="true"] {
   background: var(--azul);
   color: var(--blanco);
@@ -2172,11 +1969,9 @@ input.agregar-lugares:hover { background: var(--azul-oscuro); }
   box-shadow: inset 8px 0 0 var(--ambar);
 }
 
-/* Tipo de ayuda elegido: igual que el hover */
 .tipo-ayuda button[aria-pressed="true"] { background: var(--azul); color: var(--blanco); }
 .tipo-ayuda button[aria-pressed="true"] .icono-ayuda { filter: brightness(0) invert(1); }
 
-/* Campos al editar un lugar */
 .campo-lugar {
   display: block;
   width: 100%;
@@ -2187,10 +1982,7 @@ input.agregar-lugares:hover { background: var(--azul-oscuro); }
   border-radius: var(--radio-control);
   font: inherit;
 }
-/* #endregion */
 
-/* #region 14 · VIDEOS DE PREPÁRATE */
-/* El video ocupa el mismo recuadro 16:9 que el panel anterior */
 video.caja-video {
   display: block;
   width: 100%;
@@ -2200,7 +1992,6 @@ video.caja-video {
   object-fit: cover;
 }
 
-/* "Texto del video": lo que dice el video, para quien no puede verlo */
 .texto-video { margin-top: 8px; font-size: 1rem; }
 .texto-video summary {
   min-height: 44px;
@@ -2211,21 +2002,13 @@ video.caja-video {
   cursor: pointer;
 }
 .texto-video ul { margin: 0; padding-left: 20px; }
-/* #endregion */
 
-
-/* #region 15 · CELULAR (pantallas de hasta 600 px) */
-
-/* Evita que el celular agrande el texto por su cuenta al girar la pantalla */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
-/* Campos con letra de al menos 16 px: así el iPhone no hace zoom al escribir */
 input[type="text"], select, textarea { font-size: max(1rem, 16px); }
 
-/* Quita el destello gris al tocar en Android */
 button, input, a, summary, .tarjeta { -webkit-tap-highlight-color: transparent; }
 
-/* Mapa: transición suave al acercar o alejar (ver dibujarMapa en main.js) */
 .descripcion-mapa-texto-img iframe {
   transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
@@ -2234,45 +2017,31 @@ button, input, a, summary, .tarjeta { -webkit-tap-highlight-color: transparent; 
 .descripcion-mapa-texto-img iframe.mapa-alejando { transform: scale(0.8); }
 
 @media (max-width: 600px) {
-  /* Margen lateral de 16 px (antes 24 px) para aprovechar la pantalla */
+
   main { padding: 24px 16px; }
 
-  /* Sismo / Incendio / Inundación: los 3 en una fila */
   .selector-emergencia { flex-wrap: nowrap; gap: 8px; }
   .selector-emergencia button { flex: 1 1 0; min-width: 0; padding: 10px 6px; font-size: 1rem; }
 
-  /* Buscador de zonas: el campo arriba y "Buscar" debajo, a lo ancho */
   .busqueda-distrito { flex-direction: column; align-items: stretch; }
   .busqueda-distrito .busqueda { width: 100%; }
 
-  /* Voz y velocidad: una debajo de la otra (antes se cortaba "Velocidad") */
   .campo-doble { grid-template-columns: 1fr; }
 
-  /* Botones de acciones a lo ancho: más fáciles de tocar con el pulgar */
   .acciones, .botones, .botones-simulacro { flex-direction: column; align-items: stretch; }
   .acciones > *, .botones > *, .botones-simulacro > * { width: 100%; }
 
-  /* Pedir ayuda: tarjetas más bajas para ver las 3 sin bajar tanto */
   .tipo-ayuda button { min-height: 0; padding: 16px; }
 
-  /* Mapa más alto en el celular */
   .descripcion-mapa-texto-img { min-height: 320px; }
 
-  /* Estados de familiares: letra de al menos 14 px */
   .estado p { font-size: 0.9rem; }
 
-  /* Atrás / Siguiente: menos relleno para que quepan en pantallas de 320 px */
   .botones-paso input { padding: 12px 8px; }
 
-  /* Frase en pantalla grande ocupa casi toda la pantalla */
   .pantalla-frase { width: 94vw; padding: 32px 16px; }
 }
-/* #endregion */
 
-
-/* #region 16 · CAMBIOS PARA CUMPLIR LAS HU */
-
-/* HU-14 · Vista simple: oculta menús secundarios y adornos */
 .vista-simple .menu-panel,
 .vista-simple .menu-enlace span,
 .vista-simple img[alt=""],
@@ -2283,11 +2052,9 @@ button, input, a, summary, .tarjeta { -webkit-tap-highlight-color: transparent; 
 .vista-simple button:hover,
 .vista-simple .boton:hover { transform: none; box-shadow: none; }
 
-/* HU-35 · Frases de calma desactivadas */
 .sin-frases-calma .pasos-simulacro .instrucciones,
 .sin-frases-calma .frase-calma { display: none; }
 
-/* HU-04 · "Escuchar este paso" dentro del panel azul */
 .pasos-simulacro .boton-escuchar-paso {
   width: 100%;
   margin-top: 12px;
@@ -2298,13 +2065,11 @@ button, input, a, summary, .tarjeta { -webkit-tap-highlight-color: transparent; 
 .pasos-simulacro .boton-escuchar-paso:hover { background: var(--blanco); color: var(--azul); }
 .pasos-simulacro .boton-escuchar-paso:focus-visible { outline-color: var(--blanco); box-shadow: none; }
 
-/* HU-21 · Aviso antes de iniciar el simulacro */
 .aviso-inicio h2 { margin: 0 0 16px; font-size: 1.75rem; }
 .aviso-inicio p { margin: 0 0 12px; font-size: 1.125rem; }
 .aviso-inicio-botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
 .aviso-inicio-botones button { min-width: 160px; }
 
-/* HU-26 · Frases propias */
 .nueva-frase { display: grid; gap: 6px; margin-top: 16px; }
 .nueva-frase label { font-weight: 700; color: var(--azul); }
 .nueva-frase-fila { display: flex; gap: 12px; }
@@ -2313,32 +2078,22 @@ button, input, a, summary, .tarjeta { -webkit-tap-highlight-color: transparent; 
 .frase-propia > button:first-child { flex: 1; min-width: 0; padding: 14px 12px; }
 .frase-propia .quitar-frase { flex: none; width: 44px; padding: 0; }
 
-/* HU-05 · La ruta es un ejemplo */
 .nota-ejemplo { margin: -4px 0 12px; font-size: 0.95rem; color: var(--pizarra); }
 
-/* HU-48 · Cómo acompañar según la discapacidad */
 .lista-acompanar { margin: 0; padding-left: 20px; color: var(--azul); }
 .lista-acompanar li { margin-bottom: 8px; }
 
-/* HU-43 · Ayuda del campo de la ficha */
 .ayuda-campo { margin: 0; font-size: 0.95rem; color: var(--pizarra); }
 
-/* HU-41 · Escenario de ejemplo de cada lugar */
 .escenario-lugar { margin: 2px 0 0; font-size: 0.95rem; font-weight: 700; color: var(--azul); }
 
 @media (max-width: 600px) {
   .nueva-frase-fila { flex-direction: column; }
   .aviso-inicio-botones button { width: 100%; }
 }
-/* #endregion */
 
-
-/* #region 17 · MI PERFIL MÁS PARECIDO AL WIREFRAME + MAPA */
-
-/* Columnas: configuración más ancha que la vista previa; la vista previa no se estira */
 .perfil { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
 
-/* Paneles azul claro (2. Canales y 4. Ayudas) */
 .panel-perfil {
   margin: 16px 0 24px;
   padding: 16px 24px;
@@ -2347,10 +2102,8 @@ button, input, a, summary, .tarjeta { -webkit-tap-highlight-color: transparent; 
 }
 .panel-perfil h3 { margin: 4px 0 8px; }
 
-/* Interruptores alineados al borde derecho, como en el wireframe */
 .perfil-config .contenedor-boton { max-width: none; }
 
-/* Control de tamaño de letra: barra más gruesa y escala "A  A" debajo */
 .barra-ajuste { max-width: none; }
 .slider {
   appearance: none;
@@ -2382,7 +2135,6 @@ button, input, a, summary, .tarjeta { -webkit-tap-highlight-color: transparent; 
 .escala-letra span:first-child { font-size: 0.9rem; }
 .escala-letra span:last-child { font-size: 1.5rem; font-weight: 700; }
 
-/* Probar configuración y Guardar del mismo ancho; Restablecer debajo, como enlace */
 .perfil-config .botones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .perfil-config .botones input { min-width: 0; width: 100%; }
 .perfil-config .botones #boton-restablecer {
@@ -2395,14 +2147,12 @@ button, input, a, summary, .tarjeta { -webkit-tap-highlight-color: transparent; 
 }
 .perfil-config .botones #boton-restablecer:hover { background: var(--azul-claro); }
 
-/* Vista previa: alto según su contenido, título y subtítulo */
 #vista-previa-simulacro { min-height: 0; }
 .vista-titulo { margin: 0 0 4px; font-size: 1.25rem; }
 .vista-subtitulo { margin: 0 0 8px; font-size: 0.95rem; color: var(--pizarra); }
 .telefono { min-height: 0; padding: 16px 8px 8px; }
 .alerta-oficial { font-size: 0.95rem; letter-spacing: 0.02em; }
 
-/* Tarjeta SALIR con el icono de salida encima */
 .vista-previa-salir { padding: 24px 16px; line-height: 1.3; }
 .vista-previa-salir::before {
   content: "";
@@ -2413,13 +2163,11 @@ button, input, a, summary, .tarjeta { -webkit-tap-highlight-color: transparent; 
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpath d='M16 17l5-5-5-5'/%3E%3Cpath d='M21 12H9'/%3E%3C/svg%3E") no-repeat center / contain;
 }
 
-/* "Escuchar" con el icono de altavoz a la izquierda */
 #vista-previa-simulacro input.boton-escuchar {
   background: transparent url("../assets/icons/voz.png") no-repeat 16px center / 24px 24px;
 }
 #vista-previa-simulacro input.boton-escuchar:hover { background-color: var(--blanco); color: var(--azul); }
 
-/* Mapa: sin la "X" de marcador detrás y sin bordes al achicarse */
 .descripcion-mapa-texto-img { background: var(--azul-claro); }
 
 @media (max-width: 800px) {
@@ -2429,14 +2177,7 @@ button, input, a, summary, .tarjeta { -webkit-tap-highlight-color: transparent; 
   .perfil-config .botones { grid-template-columns: 1fr; }
   .panel-perfil { padding: 12px 16px; }
 }
-/* #endregion */
 
-
-/* #region 18 · ALINEACIÓN ENTRE SECCIONES
-   Regla general: todos los paneles y franjas usan 24 px de margen interno
-   a los lados, así sus textos empiezan en la misma línea vertical. */
-
-/* Franjas de aviso (antes 16 px a los lados) */
 .titulo-simulacro,
 .simulacro-resultado,
 .barra-info,
@@ -2445,28 +2186,25 @@ button, input, a, summary, .tarjeta { -webkit-tap-highlight-color: transparent; 
 .ruta-alternativa,
 .confirmacion-llegada { padding-left: 24px; padding-right: 24px; }
 
-/* Tarjetas (antes 20 px) */
 .tarjeta { padding: 24px; }
-.perfil-config .tarjeta { padding: 16px 8px; }   /* los botones de perfil se mantienen */
+.perfil-config .tarjeta { padding: 16px 8px; }
 .lista-instrucciones,
 .consejo,
 .recordatorio,
 .frase-calma,
 .cronologia { padding: 24px; }
 .columna-izquierda,
-.lista-contactos { padding: 8px; }               /* sus filas ya traen 16 px */
+.lista-contactos { padding: 8px; }
 
-/* Mi perfil: el contenido de la vista previa empieza en el mismo borde que su título */
 .telefono { max-width: none; margin: 0; padding: 16px 0 0; }
 .vista-previa-salir { margin-left: 0; margin-right: 0; }
 #vista-previa-simulacro input[type="button"] { margin-left: 0; }
-/* Icono del altavoz pegado al texto "Escuchar" (centrado) */
+
 #vista-previa-simulacro input.boton-escuchar { background-position: calc(50% - 64px) center; }
 
-/* Avisos accesibles: frases en 2 columnas para que las filas queden completas */
 .frases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .frase-propia { min-width: 0; }
-/* Voz y velocidad del mismo ancho (antes la velocidad se cortaba) */
+
 .campo-doble { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 @media (max-width: 600px) {
@@ -2475,24 +2213,16 @@ button, input, a, summary, .tarjeta { -webkit-tap-highlight-color: transparent; 
   .ruta-alternativa, .confirmacion-llegada { padding-left: 16px; padding-right: 16px; }
   .frases { grid-template-columns: 1fr; }
 }
-/* #endregion */
 
-
-/* #region 19 · INICIO: tarjetas que se agrandan al pasar el cursor
-   (Cómo te avisamos y Para quién es) */
 #inicio > .tarjetas .tarjeta {
   transition: transform 0.5s ease-out;
 }
 @media (hover: hover) {
   #inicio > .tarjetas .tarjeta:hover {
-    transform: translateY(-2px) scale(1.02);   /* sube 2 px y se agranda un 2 % */
+    transform: translateY(-2px) scale(1.02);
   }
 }
-/* #endregion */
 
-/* #region 21 · SALTAR AL CONTENIDO
-   Enlace invisible que aparece al pulsar Tab al abrir la página.
-   Permite ir directo al contenido sin recorrer todo el menú. */
 .saltar-contenido {
   position: absolute;
   top: -100px;
@@ -2505,11 +2235,7 @@ button, input, a, summary, .tarjeta { -webkit-tap-highlight-color: transparent; 
   font-weight: 700;
 }
 .saltar-contenido:focus { top: 16px; }
-/* El contenido recibe el foco sin mostrar un contorno alrededor de toda la página */
-main:focus { outline: none; }
-/* #endregion */
 
-/* #region 22 · RUTA HASTA LA ZONA SEGURA */
-/* Enlace "Abrir la ruta en Google Maps" debajo del mapa */
+main:focus { outline: none; }
+
 .enlace-ruta { margin-top: 8px; white-space: normal; text-align: center; }
-/* #endregion */
