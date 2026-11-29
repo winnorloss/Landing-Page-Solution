@@ -657,6 +657,23 @@ if (mapaZonas) {
   var botonesZona = document.querySelectorAll('.opciones-zonas .zona');
   var botonMiUbicacion = document.getElementById('boton-mi-ubicacion');
   var estadoUbicacion = document.getElementById('estado-ubicacion');
+
+  // Si el HTML no tiene el párrafo de mensajes del mapa, se crea uno debajo del mapa
+  // (así la página no falla aunque se quite el botón "Usar mi ubicación")
+  if (!estadoUbicacion) {
+    estadoUbicacion = document.createElement('p');
+    estadoUbicacion.id = 'estado-ubicacion';
+    estadoUbicacion.className = 'mensaje-estado';
+    estadoUbicacion.setAttribute('role', 'status');
+    document.querySelector('.descripcion-mapa-texto-img').after(estadoUbicacion);
+  }
+
+  var enlaceRuta = document.createElement('a');
+  enlaceRuta.className = 'boton enlace-ruta';
+  enlaceRuta.target = '_blank';
+  enlaceRuta.rel = 'noopener';
+  enlaceRuta.hidden = true;
+  estadoUbicacion.after(enlaceRuta);
   var descripcionMapa = document.querySelector('.descripcion-mapa-texto p');
   var botonesZoom = document.querySelectorAll('.zoom-mapa input');
 
@@ -665,6 +682,7 @@ if (mapaZonas) {
   var zoomMapa = 14;
   var conMarcador = false;                // false = solo el mapa, sin marcador
   var miUbicacion = null;                 // se llena cuando el usuario da permiso
+  var destinoRuta = null;                 // "lat,lng" de la zona elegida cuando hay ruta
 
 
   // Vuelve a dibujar el mapa.
@@ -681,6 +699,12 @@ if (mapaZonas) {
     }
     var direccion = 'https://maps.google.com/maps?' + parametro + centroMapa +
                     '&z=' + zoomMapa + '&output=embed';
+
+    // Con ruta: desde mi ubicación (saddr) hasta la zona (daddr), a pie (dirflg=w)
+    if (destinoRuta && miUbicacion) {
+      direccion = 'https://maps.google.com/maps?saddr=' + miUbicacion.latitud.toFixed(5) + ',' +
+                  miUbicacion.longitud.toFixed(5) + '&daddr=' + destinoRuta + '&dirflg=w&output=embed';
+    }
 
     // Si había un mapa a medio cargar (clics muy seguidos), se descarta
     var pendiente = mapaZonas.parentElement.querySelector('iframe.mapa-cargando');
@@ -747,6 +771,24 @@ if (mapaZonas) {
       botonesZona[i].setAttribute('aria-pressed', i === indice ? 'true' : 'false');
     }
 
+    // Si ya sabemos dónde está la persona, se dibuja la ruta hasta la zona
+    if (miUbicacion) {
+      trazarRuta(zona);
+      return;
+    }
+    // Si no, se pide la ubicación (el navegador pregunta) y luego se dibuja la ruta.
+    // Mientras tanto, o si no da permiso, se muestra solo el marcador de la zona.
+    if ('geolocation' in navigator) {
+      navigator.geolocation.getCurrentPosition(function (posicion) {
+        guardarUbicacion(posicion);
+        trazarRuta(zona);
+      }, function (error) {
+        ubicacionNoDisponible(error);
+      }, { enableHighAccuracy: true, timeout: 15000 });
+    }
+
+    destinoRuta = null;
+    enlaceRuta.hidden = true;
     centroMapa = zona.latitud + ',' + zona.longitud;
     zoomMapa = 17;
     conMarcador = true;
@@ -759,7 +801,29 @@ if (mapaZonas) {
       texto = texto + ' Está a ' + textoDistancia(metros) + ' de ti.';
     }
     descripcionMapa.textContent = texto + ' Sigue la ruta paso a paso para llegar.';
-    estadoUbicacion.textContent = 'Mostrando ' + zona.nombre + ' en el mapa.';
+    estadoUbicacion.textContent = 'Mostrando ' + zona.nombre + '. Para ver la ruta desde donde estás, ' +
+                                  'permite usar tu ubicación (solo se envía a Google Maps para dibujar el mapa).';
+  }
+
+  // Dibuja en el mapa la ruta a pie desde la ubicación de la persona hasta la zona
+  function trazarRuta(zona) {
+    destinoRuta = zona.latitud + ',' + zona.longitud;
+    dibujarMapa();
+
+    var metros = distanciaEnMetros(miUbicacion.latitud, miUbicacion.longitud, zona.latitud, zona.longitud);
+    var minutos = Math.max(1, Math.round(metros / 80));   // a pie: unos 80 m por minuto
+
+    mapaZonas.title = 'Mapa con la ruta a pie desde tu ubicación hasta ' + zona.nombre;
+    descripcionMapa.textContent = 'El mapa muestra la ruta a pie desde tu ubicación hasta ' + zona.nombre +
+      ', punto de encuentro. Está a unos ' + textoDistancia(metros) + ' en línea recta (unos ' +
+      minutos + ' min caminando). Sigue la ruta paso a paso y las referencias cercanas.';
+    estadoUbicacion.textContent = 'Ruta hasta ' + zona.nombre + ' lista.';
+
+    // Enlace para abrir la misma ruta en Google Maps (con indicaciones de voz en el celular)
+    enlaceRuta.href = 'https://www.google.com/maps/dir/?api=1&origin=' + miUbicacion.latitud.toFixed(5) + ',' +
+                      miUbicacion.longitud.toFixed(5) + '&destination=' + destinoRuta + '&travelmode=walking';
+    enlaceRuta.textContent = 'Abrir la ruta a ' + zona.nombre + ' en Google Maps';
+    enlaceRuta.hidden = false;
   }
 
   // Conecta cada botón de zona con su marcador
@@ -772,26 +836,37 @@ if (mapaZonas) {
   }
 
   // Cuando el navegador entrega la ubicación
-  function ubicacionEncontrada(posicion) {
+  // Guarda la ubicación y escribe la distancia a cada zona en la lista
+  function guardarUbicacion(posicion) {
     miUbicacion = {
       latitud: posicion.coords.latitude,
       longitud: posicion.coords.longitude
     };
-    var precision = Math.round(posicion.coords.accuracy);
-
-    centroMapa = miUbicacion.latitud.toFixed(5) + ',' + miUbicacion.longitud.toFixed(5);
-    zoomMapa = 17;
-    conMarcador = true;
-    dibujarMapa();
-
-    // Distancia a cada zona y cuál es la más cercana
-    var masCercana = 0;
-    var menorDistancia = Infinity;
     for (var i = 0; i < zonasSeguras.length && i < botonesZona.length; i++) {
       var metros = distanciaEnMetros(miUbicacion.latitud, miUbicacion.longitud,
                                      zonasSeguras[i].latitud, zonasSeguras[i].longitud);
       botonesZona[i].querySelector('.zona-texto span').textContent =
         textoDistancia(metros) + ' · Punto de encuentro';
+    }
+  }
+
+  function ubicacionEncontrada(posicion) {
+    guardarUbicacion(posicion);
+    var precision = Math.round(posicion.coords.accuracy);
+
+    destinoRuta = null;
+    enlaceRuta.hidden = true;
+    centroMapa = miUbicacion.latitud.toFixed(5) + ',' + miUbicacion.longitud.toFixed(5);
+    zoomMapa = 17;
+    conMarcador = true;
+    dibujarMapa();
+
+    // Cuál es la zona más cercana
+    var masCercana = 0;
+    var menorDistancia = Infinity;
+    for (var i = 0; i < zonasSeguras.length && i < botonesZona.length; i++) {
+      var metros = distanciaEnMetros(miUbicacion.latitud, miUbicacion.longitud,
+                                     zonasSeguras[i].latitud, zonasSeguras[i].longitud);
       if (metros < menorDistancia) {
         menorDistancia = metros;
         masCercana = i;
@@ -804,10 +879,12 @@ if (mapaZonas) {
     mapaZonas.title = 'Mapa con tu ubicación actual';
     estadoUbicacion.textContent = 'Mostrando tu ubicación (precisión de unos ' + precision + ' m). ' +
       'La zona más cercana es ' + zonasSeguras[masCercana].nombre + ', a ' +
-      textoDistancia(menorDistancia) + '. Tócala en la lista para verla en el mapa.';
+      textoDistancia(menorDistancia) + '. Tócala en la lista para ver la ruta.';
     descripcionMapa.textContent = 'El mapa está centrado en tu ubicación actual. ' +
       'Toca una zona de la lista para ver dónde está.';
-    botonMiUbicacion.value = '📍 Actualizar mi ubicación';
+    if (botonMiUbicacion) {
+      botonMiUbicacion.value = '📍 Actualizar mi ubicación';
+    }
   }
 
   // Cuando no se pudo obtener la ubicación
@@ -834,7 +911,10 @@ if (mapaZonas) {
     });
   }
 
-  botonMiUbicacion.addEventListener('click', pedirUbicacion);
+  // El botón de ubicación es opcional: si no está en el HTML, no se usa
+  if (botonMiUbicacion) {
+    botonMiUbicacion.addEventListener('click', pedirUbicacion);
+  }
 
   // Botones + y − del mapa
   if (botonesZoom.length >= 2) {
@@ -855,6 +935,8 @@ if (mapaZonas) {
   // HU-33: "Restablecer" vuelve a la vista inicial de Lima Centro
   if (botonesZoom.length >= 3) {
     botonesZoom[2].addEventListener('click', function () {
+      destinoRuta = null;
+      enlaceRuta.hidden = true;
       centroMapa = '-12.0612,-77.0380';
       zoomMapa = 14;
       conMarcador = false;
@@ -880,6 +962,8 @@ if (mapaZonas) {
       campoBusqueda.focus();
       return;
     }
+    destinoRuta = null;
+    enlaceRuta.hidden = true;
     centroMapa = encodeURIComponent(texto + ', Lima, Perú');
     zoomMapa = 15;
     conMarcador = true;

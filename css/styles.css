@@ -2489,3 +2489,27 @@ button, input, a, summary, .tarjeta { -webkit-tap-highlight-color: transparent; 
   }
 }
 /* #endregion */
+
+/* #region 21 · SALTAR AL CONTENIDO
+   Enlace invisible que aparece al pulsar Tab al abrir la página.
+   Permite ir directo al contenido sin recorrer todo el menú. */
+.saltar-contenido {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 1000;
+  padding: 12px 20px;
+  border-radius: var(--radio-control);
+  background: var(--blanco);
+  color: var(--azul);
+  font-weight: 700;
+}
+.saltar-contenido:focus { top: 16px; }
+/* El contenido recibe el foco sin mostrar un contorno alrededor de toda la página */
+main:focus { outline: none; }
+/* #endregion */
+
+/* #region 22 · RUTA HASTA LA ZONA SEGURA */
+/* Enlace "Abrir la ruta en Google Maps" debajo del mapa */
+.enlace-ruta { margin-top: 8px; white-space: normal; text-align: center; }
+/* #endregion */
