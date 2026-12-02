@@ -984,11 +984,15 @@ function crearMensaje(despuesDe, clase) {
 
 function horaActual() {
   var ahora = new Date();
+  var horas = ahora.getHours();
   var minutos = ahora.getMinutes();
+  if (horas < 10) {
+    horas = '0' + horas;
+  }
   if (minutos < 10) {
     minutos = '0' + minutos;
   }
-  return ahora.getHours() + ':' + minutos;
+  return horas + ':' + minutos;
 }
 
 function guardarDato(clave, valor) {
@@ -1389,6 +1393,18 @@ if (seccionContactos) {
     return contactos;
   }
 
+  var encabezadoContactos = listaContactos.querySelector('.fila.encabezado');
+  var avisoSinContactos = listaContactos.querySelector('.contactos-vacio');
+
+  function actualizarListaVacia() {
+    var hayContactos = leerContactos().length > 0;
+    encabezadoContactos.hidden = !hayContactos;
+    avisoSinContactos.hidden = hayContactos;
+    if (typeof actualizarFamiliares === 'function') {
+      actualizarFamiliares();
+    }
+  }
+
   function crearFilaContacto(contacto) {
     var fila = document.createElement('div');
     fila.className = 'fila contacto';
@@ -1407,21 +1423,27 @@ if (seccionContactos) {
     insignia.textContent = contacto.estado;
     estado.appendChild(insignia);
 
-    var accion = document.createElement('input');
-    accion.type = 'button';
-    accion.className = 'accion';
-    if (contacto.estado === 'Aceptó') {
-      accion.value = 'Quitar';
-      accion.setAttribute('aria-label', 'Quitar a ' + contacto.nombre);
-    } else {
-      accion.value = 'Reenviar';
-      accion.setAttribute('aria-label', 'Reenviar invitación a ' + contacto.nombre);
+    var acciones = document.createElement('div');
+    acciones.className = 'acciones-contacto';
+    if (contacto.estado !== 'Aceptó') {
+      var reenviar = document.createElement('input');
+      reenviar.type = 'button';
+      reenviar.className = 'accion';
+      reenviar.value = 'Reenviar';
+      reenviar.setAttribute('aria-label', 'Reenviar invitación a ' + contacto.nombre);
+      acciones.appendChild(reenviar);
     }
+    var quitar = document.createElement('input');
+    quitar.type = 'button';
+    quitar.className = 'accion';
+    quitar.value = 'Quitar';
+    quitar.setAttribute('aria-label', 'Quitar a ' + contacto.nombre);
+    acciones.appendChild(quitar);
 
     fila.appendChild(nombre);
     fila.appendChild(relacion);
     fila.appendChild(estado);
-    fila.appendChild(accion);
+    fila.appendChild(acciones);
     return fila;
   }
 
@@ -1436,6 +1458,7 @@ if (seccionContactos) {
     if (boton.value === 'Quitar') {
       if (window.confirm('¿Quitar a ' + nombre + ' de tus contactos de confianza?')) {
         fila.remove();
+        actualizarListaVacia();
         mensajeContactos.textContent = nombre + ' ya no está en tus contactos. Pulsa «Guardar cambios» para confirmarlo.';
         campoNombre.focus();
       }
@@ -1472,6 +1495,7 @@ if (seccionContactos) {
       relacion: relacion === '' ? 'Sin indicar' : relacion,
       estado: 'Pendiente'
     }));
+    actualizarListaVacia();
     mensajeContactos.textContent = 'Invitación enviada a ' + nombre + '. Aparecerá como «Aceptó» cuando responda.';
     campoNombre.value = '';
     campoCelular.value = '';
@@ -1498,6 +1522,7 @@ if (seccionContactos) {
     }
     casillaUbicacion.checked = contactosGuardados.compartirUbicacion;
   }
+  actualizarListaVacia();
 }
 
 var pedirAyuda = document.getElementById('pedir-ayuda');
@@ -1515,12 +1540,45 @@ if (pedirAyuda) {
   estadoAyuda.setAttribute('role', 'status');
   estadoAyuda.textContent = 'Estado: elige el tipo de ayuda que necesitas.';
 
-  function textoDeFicha() {
+  function mostrarFichaEnAyuda() {
     var ficha = leerDato('alerta360-ficha');
-    if (ficha && ficha.compartir) {
-      return 'Mi ficha de apoyo: incluida';
+    textoFicha.textContent = '';
+    if (!ficha) {
+      textoFicha.appendChild(document.createTextNode('Mi ficha de apoyo: vacía. '));
+      var enlaceFicha = document.createElement('a');
+      enlaceFicha.href = '#ficha-apoyo';
+      enlaceFicha.textContent = 'Complétala aquí';
+      textoFicha.appendChild(enlaceFicha);
+      return;
     }
-    return 'Mi ficha de apoyo: no incluida';
+    if (!ficha.compartir) {
+      textoFicha.textContent = 'Mi ficha de apoyo: no se enviará (desactivaste «Compartir mi ficha»).';
+      return;
+    }
+    var partesFicha = [];
+    if (ficha['ficha-nombre']) {
+      partesFicha.push('Nombre: ' + ficha['ficha-nombre']);
+    }
+    if (ficha['ficha-comunicacion']) {
+      partesFicha.push('Me comunico: ' + ficha['ficha-comunicacion']);
+    }
+    if (ficha['ficha-alergias']) {
+      partesFicha.push('Alergias: ' + ficha['ficha-alergias']);
+    }
+    if (ficha['ficha-contacto']) {
+      partesFicha.push('Llamar a: ' + ficha['ficha-contacto']);
+    }
+    textoFicha.textContent = 'Mi ficha de apoyo: ' + partesFicha.join(' · ');
+  }
+  mostrarFichaEnAyuda();
+
+  var botonGuardarFichaAyuda = document.querySelector('.ficha-formulario .boton-principal');
+  if (botonGuardarFichaAyuda) {
+    botonGuardarFichaAyuda.addEventListener('click', mostrarFichaEnAyuda);
+  }
+  var interruptorFichaAyuda = document.querySelector('.ficha-lateral input[type="checkbox"]');
+  if (interruptorFichaAyuda) {
+    interruptorFichaAyuda.addEventListener('change', mostrarFichaEnAyuda);
   }
 
   function enviarSolicitud(tipo) {
@@ -1543,7 +1601,7 @@ if (pedirAyuda) {
       }
       textoTipo.textContent = 'Tipo de ayuda: ' + tipo.charAt(0).toUpperCase() + tipo.slice(1);
       textoUbicacionAyuda.textContent = 'Ubicación aproximada: la de tu dispositivo';
-      textoFicha.textContent = textoDeFicha();
+      mostrarFichaEnAyuda();
       enviarSolicitud(tipo);
     });
   }
@@ -1570,6 +1628,48 @@ if (pedirAyuda) {
   });
 }
 
+function actualizarFamiliares() {
+  var columna = document.querySelector('#familiares .columna-izquierda');
+  if (!columna) {
+    return;
+  }
+  var filasAntiguas = columna.querySelectorAll('.fila-estado.persona');
+  for (var i = 0; i < filasAntiguas.length; i++) {
+    filasAntiguas[i].remove();
+  }
+  var contactos = document.querySelectorAll('#contactos .fila.contacto');
+  for (var j = 0; j < contactos.length; j++) {
+    var datos = contactos[j].querySelectorAll('p');
+    var pendiente = datos[2].textContent.trim() !== 'Aceptó';
+
+    var fila = document.createElement('div');
+    fila.className = 'fila-estado persona persona-dos';
+
+    var nombre = document.createElement('p');
+    nombre.textContent = datos[0].textContent.trim();
+    var recibida = document.createElement('p');
+    recibida.textContent = pendiente ? '—' : 'Esperando';
+    var estado = document.createElement('div');
+    estado.className = 'estado';
+    var textoEstado = document.createElement('p');
+    textoEstado.textContent = pendiente ? 'INVITACIÓN PENDIENTE' : 'SIN RESPUESTA';
+    estado.appendChild(textoEstado);
+    var zona = document.createElement('div');
+    zona.className = 'zona-afectada';
+    var textoZona = document.createElement('p');
+    textoZona.textContent = 'No compartida';
+    zona.appendChild(textoZona);
+
+    fila.appendChild(nombre);
+    fila.appendChild(recibida);
+    fila.appendChild(estado);
+    fila.appendChild(zona);
+    columna.appendChild(fila);
+  }
+  columna.querySelector('.encabezado-estado').hidden = contactos.length === 0;
+  columna.querySelector('.familiares-vacio').hidden = contactos.length > 0;
+}
+
 var botonesFamilia = document.querySelectorAll('#enviar-frase input[type="button"]');
 
 if (botonesFamilia.length > 0) {
@@ -1579,14 +1679,20 @@ if (botonesFamilia.length > 0) {
 
   for (var bfa = 0; bfa < botonesFamilia.length; bfa++) {
     botonesFamilia[bfa].addEventListener('click', function () {
+      var cantidad = document.querySelectorAll('#contactos .fila.contacto').length;
+      if (cantidad === 0) {
+        mensajeFamilia.textContent = 'Primero agrega contactos de confianza para poder enviarles una frase.';
+        return;
+      }
       var frase = this.value;
       var item = document.createElement('li');
       item.textContent = horaActual() + ' · Enviaste: «' + frase + '»';
       cronologia.appendChild(item);
-      mensajeFamilia.textContent = 'Frase enviada a tus familiares: «' + frase + '».';
+      mensajeFamilia.textContent = 'Frase enviada a ' + cantidad + ' contacto(s): «' + frase + '».';
     });
   }
 }
+actualizarFamiliares();
 
 var misLugares = document.getElementById('mis-lugares');
 
@@ -1617,12 +1723,25 @@ if (misLugares) {
     var partes = datosDeLugar(lugar);
     return partes.escenario ? partes.escenario.textContent.replace('Escenario de ejemplo: ', '') : 'Sismo';
   }
-  for (var le = 0; le < listaLugares.children.length; le++) {
-    ponerEscenario(listaLugares.children[le], 'Sismo');
+  var avisoSinLugares = misLugares.querySelector('.lugares-vacio');
+
+  function actualizarLugaresVacio() {
+    avisoSinLugares.hidden = listaLugares.children.length > 0;
   }
 
   listaLugares.addEventListener('click', function (evento) {
     var boton = evento.target;
+    if (boton.classList.contains('quitar-lugar')) {
+      var lugarQuitar = boton.closest('.opciones-lugares > div');
+      var nombreQuitar = lugarQuitar.querySelector('h3').textContent;
+      if (window.confirm('¿Quitar «' + nombreQuitar + '» de tus lugares?')) {
+        lugarQuitar.remove();
+        actualizarLugaresVacio();
+        mensajeLugares.textContent = nombreQuitar + ' se quitó. Pulsa «Guardar» para confirmarlo.';
+        botonAgregarLugar.focus();
+      }
+      return;
+    }
     if (!boton.classList.contains('editar')) {
       return;
     }
@@ -1684,8 +1803,10 @@ if (misLugares) {
     lugar.innerHTML =
       '<div class="icono"><img src="../assets/icons/ubicacion.png" alt=""></div>' +
       '<div class="lugar-ubicacion1"><h3 class="nombre-ubicacion1"></h3><p class="descripcion-ubicacion1"></p></div>' +
-      '<div class="editar-ubicacion1"><input type="button" class="editar" value="Editar"></div>';
+      '<div class="editar-ubicacion1"><input type="button" class="editar" value="Editar">' +
+      '<input type="button" class="editar quitar-lugar" value="Quitar"></div>';
     lugar.querySelector('h3').textContent = nombre;
+    lugar.querySelector('.quitar-lugar').setAttribute('aria-label', 'Quitar ' + nombre);
     lugar.querySelector('p').textContent = direccion;
     return lugar;
   }
@@ -1698,6 +1819,7 @@ if (misLugares) {
     var nuevo = crearLugar('Nuevo lugar', 'Escribe la dirección');
     listaLugares.appendChild(nuevo);
     ponerEscenario(nuevo, 'Sismo');
+    actualizarLugaresVacio();
     nuevo.querySelector('.editar').click();
   });
 
@@ -1735,6 +1857,7 @@ if (misLugares) {
     document.getElementById('aviso-zona-actual').checked = lugaresGuardados.zonaActual;
     document.getElementById('aviso-lugares-guardados').checked = lugaresGuardados.lugaresGuardados;
   }
+  actualizarLugaresVacio();
 }
 
 var botonEntendido = document.querySelector('.boton-entendido');

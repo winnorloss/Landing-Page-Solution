@@ -142,7 +142,7 @@
             </div>
             <section id="instrucciones-sin-conexion" class="bloque-wireframe" aria-labelledby="titulo-instrucciones">
                 <h2 id="titulo-instrucciones">Instrucciones esenciales (sin conexión)</h2>
-                <p>Guardadas en tu dispositivo para consultarlas aunque no haya señal.</p>
+                <p>Léelas con calma ahora para recordarlas aunque te quedes sin señal.</p>
 
                 <div class="selector-emergencia" role="group" aria-label="Tipo de emergencia">
                     <button type="button" aria-pressed="true">Sismo</button>
@@ -165,7 +165,7 @@
                     </article>
                 </div>
 
-                <p class="barra-info">Última actualización de instrucciones: hoy 10:00 · Frases de máx. 12 palabras</p>
+                <p class="barra-info">Instrucciones revisadas el 1 de diciembre de 2026.</p>
             </section>
             
             
@@ -549,7 +549,7 @@
 
             <div class="simulacro-resultado">
                 <h2>Resultado del simulacro</h2>
-                <p>Tu tiempo de reacción: 6 segundos · Canales probados: vibración, luces, texto</p>
+                <p>Completa el simulacro para ver tu tiempo y los canales que usaste.</p>
             </div>
             <div class="botones-simulacro"> 
                 <input type="button" class="boton-principal" value="Iniciar simulacro">
@@ -601,7 +601,7 @@
                     </div>
                     
                     <h2 class="opciones-pasos" id="ruta-pasos">Ruta de ejemplo (paso a paso)</h2>
-                    <p class="nota-ejemplo">Ejemplo de práctica: la ruta no usa tu ubicación real.</p>
+                    <p class="nota-ejemplo">Ruta de ejemplo. Elige una zona y permite tu ubicación para ver tu ruta real en el mapa.</p>
                     <div class="opciones-pasos">
                         
                         <input type="button" value="1. Avanza 50 m al norte (vibración: avanzar)">
@@ -667,26 +667,7 @@
                         <p>Acción</p>
                     </div>
 
-                    <div class="fila contacto">
-                        <p><strong>Mamá</strong></p>
-                        <p>Familiar</p>
-                        <p><span class="insignia">Aceptó</span></p>
-                        <input type="button" class="accion" value="Quitar" aria-label="Quitar a Mamá">
-                    </div>
-
-                    <div class="fila contacto">
-                        <p><strong>Hermano</strong></p>
-                        <p>Familiar</p>
-                        <p><span class="insignia pendiente">Pendiente</span></p>
-                        <input type="button" class="accion" value="Reenviar" aria-label="Reenviar invitación a Hermano">
-                    </div>
-
-                    <div class="fila contacto">
-                        <p><strong>Vecina Rosa</strong></p>
-                        <p>Cuidadora</p>
-                        <p><span class="insignia">Aceptó</span></p>
-                        <input type="button" class="accion" value="Quitar" aria-label="Quitar a Vecina Rosa">
-                    </div>
+                    <p class="contactos-vacio">Aún no tienes contactos de confianza. Agrega hasta 5 personas con el formulario.</p>
                 </div>
 
                 <div class="agregar-contacto">
@@ -782,28 +763,7 @@
                         <h3>¿En zona afectada?</h3>
                     </div>
 
-                    <div class="fila-estado persona-uno">
-                        <p>Papá</p>
-                        <p>14:33</p>
-                        <div class="estado"><p>A SALVO</p></div>
-                        <div class="zona-afectada"><p>Sí · aprox.</p></div>
-                    </div>
-
-                    <div class="fila-estado persona-dos">
-                        <p>Abuela</p>
-                        <p>14:32</p>
-                        <div class="estado"><p>SIN RESPUESTA</p></div>
-                        <div class="zona-afectada"><p>No compartida</p></div>
-                    </div>
-
-                    <div class="fila-estado persona-tres">
-                        <p>Tía Luz</p>
-                        <p>14:34</p>
-                        <div class="estado"><p>NECESITA AYUDA</p></div>
-                        <div class="zona-afectada"><p>Sí · aprox.</p></div>
-                    </div>
-
-                    
+                    <p class="lista-vacia familiares-vacio">Aún no tienes contactos de confianza. <a href="#contactos">Agrégalos aquí</a> para ver su estado durante una alerta.</p>
                 </div>
                 
 
@@ -812,10 +772,7 @@
                     <div class="cronologia">
                         <h3 class="titulo-cronologia">Cronología</h3>
                         <ul>
-                            <li>14:32 · Alerta emitida</li>
-                            <li>14:33 · Papá recibió</li>
-                            <li>14:37 · Abuela sin respuesta</li>
-                            <li>14:38 · Tía Luz pide ayuda</li>
+                            <li>14:32 · Alerta de ejemplo emitida</li>
                         </ul>
                     </div>
 
@@ -849,46 +806,8 @@
                 <p class="introduccion-lugares">Recibe avisos y rutas pensadas para cada lugar donde estés</p>
             </div>
             <div class="izquierda-lugares">
+                <p class="lista-vacia lugares-vacio">Aún no tienes lugares guardados. Agrega tu casa, trabajo o centro de estudios para recibir avisos de esas zonas.</p>
                 <div class="opciones-lugares">
-                    <div class="ubicacion1">
-                            <div class="icono">
-                                <img src="../assets/icons/casa.png" alt="">
-                            </div>
-                            <div class="lugar-ubicacion1">
-                                <h3 class="nombre-ubicacion1">Casa</h3>
-                                <p class="descripcion-ubicacion1">Av. Perú 123 - Zona: Lima Centro</p>
-                            </div>
-                            <div class="editar-ubicacion1">
-                                <input type="button" class="editar" value="Editar">
-                            </div>
-                    </div>
-
-                    <div class="ubicacion2">
-                            <div class="icono">
-                                <img src="../assets/icons/trabajo.png" alt="">
-                            </div>
-                            <div class="lugar-ubicacion2">
-                                <h3 class="nombre-ubicacion2">Trabajo</h3>
-                                <p class="descripcion-ubicacion2">Jr. Lima 456 - Zona: Cercado</p>
-                            </div>
-                            <div class="editar-ubicacion2">
-                                <input type="button" class="editar" value="Editar">
-                            </div>
-                    </div>
-
-                    <div class="ubicacion3">
-                            <div class="icono">
-                                <img src="../assets/icons/universidad.png" alt="">
-                            </div>
-                            <div class="lugar-ubicacion3">
-                                <h3 class="nombre-ubicacion3">Universidad</h3>
-                                <p class="descripcion-ubicacion3">Av. Universitaria - Zona: San Miguel</p>
-                            </div>
-                            <div class="editar-ubicacion3">
-                                <input type="button" class="editar" value="Editar">
-                            </div>
-                    </div>
-                    
                 </div>
                 <input type="button" class="boton-agregar" value="+ Agregar lugar">
             </div>
@@ -948,7 +867,7 @@
 
                 <div class="contactos-informados">
                     <h3>Tus contactos fueron informados</h3>
-                    <p>Estado actualizado a las 15:11</p>
+                    <p>Ejemplo: tus contactos verán que estás a salvo cuando pulses «Entendido».</p>
                 </div>
             </div>
 
