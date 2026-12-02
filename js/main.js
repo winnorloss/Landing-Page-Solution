@@ -1403,6 +1403,9 @@ if (seccionContactos) {
     if (typeof actualizarFamiliares === 'function') {
       actualizarFamiliares();
     }
+    if (typeof actualizarFinContactos === 'function') {
+      actualizarFinContactos();
+    }
   }
 
   function crearFilaContacto(contacto) {
@@ -1572,6 +1575,19 @@ if (pedirAyuda) {
   }
   mostrarFichaEnAyuda();
 
+  var casillaUbicacionAyuda = document.getElementById('compartir-ubicacion');
+  function mostrarUbicacionEnAyuda() {
+    if (casillaUbicacionAyuda && casillaUbicacionAyuda.checked) {
+      textoUbicacionAyuda.textContent = 'Ubicación aproximada: la de tu dispositivo';
+    } else {
+      textoUbicacionAyuda.textContent = 'Ubicación: no se compartirá (actívala en Contactos › Privacidad)';
+    }
+  }
+  mostrarUbicacionEnAyuda();
+  if (casillaUbicacionAyuda) {
+    casillaUbicacionAyuda.addEventListener('change', mostrarUbicacionEnAyuda);
+  }
+
   var botonGuardarFichaAyuda = document.querySelector('.ficha-formulario .boton-principal');
   if (botonGuardarFichaAyuda) {
     botonGuardarFichaAyuda.addEventListener('click', mostrarFichaEnAyuda);
@@ -1600,8 +1616,8 @@ if (pedirAyuda) {
         botonesAyuda[i].setAttribute('aria-pressed', botonesAyuda[i] === this ? 'true' : 'false');
       }
       textoTipo.textContent = 'Tipo de ayuda: ' + tipo.charAt(0).toUpperCase() + tipo.slice(1);
-      textoUbicacionAyuda.textContent = 'Ubicación aproximada: la de tu dispositivo';
       mostrarFichaEnAyuda();
+      mostrarUbicacionEnAyuda();
       enviarSolicitud(tipo);
     });
   }
@@ -1860,6 +1876,29 @@ if (misLugares) {
   actualizarLugaresVacio();
 }
 
+function actualizarFinContactos() {
+  var caja = document.querySelector('.contactos-informados');
+  if (!caja) {
+    return;
+  }
+  var titulo = caja.querySelector('h3');
+  var texto = caja.querySelector('p');
+  var total = document.querySelectorAll('#contactos .fila.contacto').length;
+  if (total === 0) {
+    titulo.textContent = 'Aún no tienes contactos de confianza';
+    texto.textContent = '';
+    var enlace = document.createElement('a');
+    enlace.href = '#contactos';
+    enlace.textContent = 'Agrégalos aquí';
+    texto.appendChild(enlace);
+    texto.appendChild(document.createTextNode(' para que sepan que estás bien.'));
+  } else {
+    titulo.textContent = 'Se avisará a ' + total + ' contacto(s)';
+    texto.textContent = 'Al pulsar «Entendido», sabrán que estás a salvo.';
+  }
+}
+actualizarFinContactos();
+
 var botonEntendido = document.querySelector('.boton-entendido');
 
 if (botonEntendido) {
@@ -1877,7 +1916,12 @@ if (botonEntendido) {
       mensajeFin.textContent = 'Te faltan ' + faltan + ' punto(s) de la lista «Antes de volver». Revísalos con calma.';
       return;
     }
-    mensajeFin.textContent = 'Listo. Vuelve con calma. Tus contactos ya saben que estás bien.';
+    var totalContactos = document.querySelectorAll('#contactos .fila.contacto').length;
+    if (totalContactos > 0) {
+      mensajeFin.textContent = 'Listo. Vuelve con calma. Se avisó a ' + totalContactos + ' contacto(s) que estás bien (simulación).';
+    } else {
+      mensajeFin.textContent = 'Listo. Vuelve con calma.';
+    }
     botonEntendido.value = '✓ Entendido';
   });
 }
@@ -1992,5 +2036,30 @@ for (var s = 0; s < selectores.length; s++) {
       pasos[t].style.animationDelay = t * 80 + 'ms';
       animarDeNuevo(pasos[t]);
     }
+  });
+}
+
+var botonBorrarDatos = document.getElementById('boton-borrar-datos');
+
+if (botonBorrarDatos) {
+  botonBorrarDatos.addEventListener('click', function () {
+    if (!window.confirm('¿Borrar todos tus datos de este navegador? Se quitarán tus preferencias, ficha, contactos, lugares y frases.')) {
+      return;
+    }
+    try {
+      var claves = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        if (localStorage.key(i).indexOf('alerta360') === 0) {
+          claves.push(localStorage.key(i));
+        }
+      }
+      for (var j = 0; j < claves.length; j++) {
+        localStorage.removeItem(claves[j]);
+      }
+    } catch (error) {
+
+    }
+    window.location.hash = '#mi-perfil';
+    window.location.reload();
   });
 }

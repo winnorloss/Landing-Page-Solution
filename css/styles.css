@@ -2633,3 +2633,16 @@ footer p:first-child { max-width: 70ch; margin: 0 auto 8px; color: var(--blanco)
   border-radius: var(--radio);
 }
 .editar-ubicacion1 { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+.perfil-config .botones #boton-borrar-datos {
+  grid-column: 1 / -1;
+  border-color: var(--rojo);
+  background: transparent;
+  color: var(--rojo);
+}
+.perfil-config .botones #boton-borrar-datos:hover {
+  background: var(--rojo);
+  border-color: var(--rojo);
+  color: var(--blanco);
+}
+.contactos-informados a { color: var(--azul); font-weight: 700; }
