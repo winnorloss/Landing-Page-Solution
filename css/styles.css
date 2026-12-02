@@ -2519,3 +2519,41 @@ footer p:first-child { max-width: 70ch; margin: 0 auto 8px; color: var(--blanco)
   .frases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .frases button { padding: 12px 8px; font-size: 1rem; }
 }
+
+.video-pendiente {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 24px;
+  border: 2px dashed #9FB3C8;
+  border-radius: var(--radio);
+  background: var(--azul-claro);
+  color: var(--pizarra);
+  text-align: center;
+}
+.video-pendiente img {
+  width: 64px;
+  height: 64px;
+  padding: 12px;
+  border-radius: 50%;
+  background: var(--blanco);
+}
+.video-pendiente p { max-width: 36ch; margin: 0; font-size: 1rem; }
+.video-pendiente .video-pendiente-titulo { font-size: 1.125rem; font-weight: 700; color: var(--azul); }
+
+.video-senas {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radio);
+  background: var(--azul-oscuro);
+}
+.video-senas iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
