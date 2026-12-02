@@ -2646,3 +2646,15 @@ footer p:first-child { max-width: 70ch; margin: 0 auto 8px; color: var(--blanco)
   color: var(--blanco);
 }
 .contactos-informados a { color: var(--azul); font-weight: 700; }
+
+.vista-situaciones { margin: 16px 0 0; font-size: 1rem; color: var(--pizarra); text-align: center; }
+.vista-situaciones:empty { display: none; }
+
+.telefono.modo-noche { background: #000000; }
+.telefono.modo-noche .alerta-oficial,
+.telefono.modo-noche h4,
+.telefono.modo-noche p { color: #FFFFFF; }
+.telefono.modo-noche .vista-previa-salir { background: var(--ambar); color: #000000; }
+.telefono.modo-noche input[type="button"] { color: #FFFFFF; }
+.telefono.modo-noche .vista-previa-salir::before { filter: brightness(0); }
+.telefono.modo-noche input.boton-escuchar { background-image: none; }

@@ -1,38 +1,52 @@
-const menu = document.querySelector('.menu-principal');
-const botonMenu = menu.querySelector('.menu-boton');
+var menu = document.querySelector('.menu-principal');
+var botonMenu = menu.querySelector('.menu-boton');
 
 function cerrarMenu() {
   menu.classList.remove('abierta');
   botonMenu.setAttribute('aria-expanded', 'false');
 }
 
-botonMenu.addEventListener('click', () => {
-  const abierta = menu.classList.toggle('abierta');
+botonMenu.addEventListener('click', function () {
+  var abierta = menu.classList.toggle('abierta');
   botonMenu.setAttribute('aria-expanded', String(abierta));
 });
 
-menu.querySelectorAll('.menu-lista a').forEach((enlace) => {
-  enlace.addEventListener('click', cerrarMenu);
-});
+var enlacesMenu = menu.querySelectorAll('.menu-lista a');
+for (var em = 0; em < enlacesMenu.length; em++) {
+  enlacesMenu[em].addEventListener('click', cerrarMenu);
+}
 
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
-  const item = document.activeElement.closest('.menu-item') || menu.querySelector('.menu-item:hover');
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') {
+    return;
+  }
+  var item = document.activeElement.closest('.menu-item') || menu.querySelector('.menu-item:hover');
   if (item) {
     item.classList.add('cerrado');
-    if (item.contains(document.activeElement)) item.querySelector('.menu-enlace').focus();
+    if (item.contains(document.activeElement)) {
+      item.querySelector('.menu-enlace').focus();
+    }
   }
   cerrarMenu();
 });
 
-menu.querySelectorAll('.menu-item').forEach((item) => {
-  item.addEventListener('mouseleave', () => item.classList.remove('cerrado'));
-  item.addEventListener('focusout', (e) => {
-    if (!item.contains(e.relatedTarget)) item.classList.remove('cerrado');
+function prepararItemMenu(item) {
+  item.addEventListener('mouseleave', function () {
+    item.classList.remove('cerrado');
   });
-});
+  item.addEventListener('focusout', function (e) {
+    if (!item.contains(e.relatedTarget)) {
+      item.classList.remove('cerrado');
+    }
+  });
+}
 
-const pasosSimulacro = [
+var itemsDelMenu = menu.querySelectorAll('.menu-item');
+for (var im = 0; im < itemsDelMenu.length; im++) {
+  prepararItemMenu(itemsDelMenu[im]);
+}
+
+var pasosSimulacro = [
   {
     texto: 'Agáchate y cúbrete bajo una mesa firme',
     calma: '«Respira, vas bien. Un paso a la vez.»',
@@ -53,57 +67,67 @@ const pasosSimulacro = [
   }
 ];
 
-const panelPasos = document.querySelector('.pasos-simulacro');
+var panelPasos = document.querySelector('.pasos-simulacro');
 
 if (panelPasos) {
-  const tituloPaso = panelPasos.querySelector('h3');
-  const barra = panelPasos.querySelector('.progreso');
-  const barraRelleno = barra.querySelector('span');
-  const imagenPaso = panelPasos.querySelector('.pictograma img');
-  const textoPaso = panelPasos.querySelector('.paso-texto strong');
-  const fraseCalma = panelPasos.querySelector('.instrucciones p');
-  const botonAtras = document.getElementById('boton-atras');
-  const botonSiguiente = document.getElementById('boton-siguiente');
+  var tituloPaso = panelPasos.querySelector('h3');
+  var barra = panelPasos.querySelector('.progreso');
+  var barraRelleno = barra.querySelector('span');
+  var imagenPaso = panelPasos.querySelector('.pictograma img');
+  var textoPaso = panelPasos.querySelector('.paso-texto strong');
+  var fraseCalma = panelPasos.querySelector('.instrucciones p');
+  var botonAtras = document.getElementById('boton-atras');
+  var botonSiguiente = document.getElementById('boton-siguiente');
 
-  const total = pasosSimulacro.length;
-  let pasoActual = 0;
-  let terminado = false;
-  let repaso = false;
+  var totalPasos = pasosSimulacro.length;
+  var pasoActual = 0;
+  var terminado = false;
+  var repaso = false;
 
   function mostrarPaso() {
-    const paso = pasosSimulacro[pasoActual];
+    var paso = pasosSimulacro[pasoActual];
 
-    tituloPaso.textContent = `${repaso ? 'Repaso · ' : ''}Paso ${pasoActual + 1} de ${total}`;
+    var inicioTitulo = '';
+    if (repaso) {
+      inicioTitulo = 'Repaso · ';
+    }
+    tituloPaso.textContent = inicioTitulo + 'Paso ' + (pasoActual + 1) + ' de ' + totalPasos;
     textoPaso.textContent = paso.texto;
     fraseCalma.textContent = paso.calma;
     imagenPaso.src = paso.imagen;
     imagenPaso.alt = paso.alt;
 
     barra.setAttribute('aria-valuenow', pasoActual + 1);
-    barraRelleno.style.width = `${((pasoActual + 1) / total) * 100}%`;
+    barraRelleno.style.width = ((pasoActual + 1) / totalPasos) * 100 + '%';
 
     botonAtras.disabled = pasoActual === 0;
 
-    if (botonAtras.disabled && document.activeElement === botonAtras) botonSiguiente.focus();
-    botonSiguiente.value = pasoActual === total - 1 ? 'Finalizar ✓' : 'Siguiente ▶';
+    if (botonAtras.disabled && document.activeElement === botonAtras) {
+      botonSiguiente.focus();
+    }
+    if (pasoActual === totalPasos - 1) {
+      botonSiguiente.value = 'Finalizar ✓';
+    } else {
+      botonSiguiente.value = 'Siguiente ▶';
+    }
   }
 
   function mostrarFinal() {
     terminado = true;
     tituloPaso.textContent = 'Simulacro completado';
-    textoPaso.textContent = `Terminaste los ${total} pasos.`;
+    textoPaso.textContent = 'Terminaste los ' + totalPasos + ' pasos.';
     fraseCalma.textContent = '«Lo hiciste muy bien.»';
     botonSiguiente.value = 'Ver otra vez ↺';
     botonAtras.disabled = false;
   }
 
-  botonSiguiente.addEventListener('click', () => {
+  botonSiguiente.addEventListener('click', function () {
     if (terminado) {
       terminado = false;
       repaso = true;
       pasoActual = 0;
-    } else if (pasoActual < total - 1) {
-      pasoActual++;
+    } else if (pasoActual < totalPasos - 1) {
+      pasoActual = pasoActual + 1;
     } else {
       mostrarFinal();
       return;
@@ -111,11 +135,11 @@ if (panelPasos) {
     mostrarPaso();
   });
 
-  botonAtras.addEventListener('click', () => {
+  botonAtras.addEventListener('click', function () {
     if (terminado) {
       terminado = false;
     } else if (pasoActual > 0) {
-      pasoActual--;
+      pasoActual = pasoActual - 1;
     }
     mostrarPaso();
   });
@@ -130,9 +154,51 @@ if (panelPasos) {
   mostrarPaso();
 }
 
-const CLAVE_PREFERENCIAS = 'alerta360-preferencias';
+var CLAVE_PREFERENCIAS = 'alerta360-preferencias';
 
-const PREFERENCIAS_INICIALES = {
+var idiomaAviso = 'Español';
+
+var TEXTOS_AVISO = {
+  'Español': {
+    emisor: 'SIMULACIÓN · Alerta360',
+    tipo: 'SISMO',
+    gravedad: 'Gravedad: ALTA',
+    salir: 'SALIR de forma segura',
+    largo: 'Sal del edificio con calma por la escalera y dirígete a la zona segura más cercana.',
+    subtitulo: 'Sismo en Lima Centro. Sal con calma.',
+    voz: 'es-PE',
+    lang: 'es'
+  },
+  'Quechua': {
+    emisor: 'SIMULACIÓN · Alerta360',
+    tipo: 'PACHA KUYUY',
+    gravedad: 'Sinchi kuyuy',
+    salir: 'Allinlla lluqsiy',
+    largo: 'Allinlla lluqsiy',
+    subtitulo: 'Pacha kuyuy Lima Centropi. Hawkalla lluqsiy.',
+    voz: 'es-PE',
+    lang: 'qu'
+  },
+  'Inglés': {
+    emisor: 'SIMULATION · Alerta360',
+    tipo: 'EARTHQUAKE',
+    gravedad: 'Severity: HIGH',
+    salir: 'LEAVE safely',
+    largo: 'Leave the building calmly by the stairs and go to the nearest safe area.',
+    subtitulo: 'Earthquake in Lima Centro. Leave calmly.',
+    voz: 'en-US',
+    lang: 'en'
+  }
+};
+
+function textosDelAviso() {
+  if (TEXTOS_AVISO[idiomaAviso]) {
+    return TEXTOS_AVISO[idiomaAviso];
+  }
+  return TEXTOS_AVISO['Español'];
+}
+
+var PREFERENCIAS_INICIALES = {
   perfil: 'Auditivo',
   vibracion: true,
   luz: true,
@@ -142,41 +208,64 @@ const PREFERENCIAS_INICIALES = {
   contraste: false,
   vistaSimple: false,
   recordatorio: false,
-  frasesCalma: true
+  frasesCalma: true,
+  noche: true,
+  alarmaLugar: true,
+  pocaSenal: true,
+  ahorroBateria: false
 };
+
+function copiarPreferencias(base, cambios) {
+  var copia = {};
+  for (var clave in base) {
+    copia[clave] = base[clave];
+  }
+  if (cambios) {
+    for (var otra in cambios) {
+      copia[otra] = cambios[otra];
+    }
+  }
+  return copia;
+}
 
 function leerPreferencias() {
   try {
-    const guardado = localStorage.getItem(CLAVE_PREFERENCIAS);
-    if (guardado) return { ...PREFERENCIAS_INICIALES, ...JSON.parse(guardado) };
-  } catch (error) {  }
-  return { ...PREFERENCIAS_INICIALES };
+    var guardado = localStorage.getItem(CLAVE_PREFERENCIAS);
+    if (guardado) {
+      return copiarPreferencias(PREFERENCIAS_INICIALES, JSON.parse(guardado));
+    }
+  } catch (error) {
+
+  }
+  return copiarPreferencias(PREFERENCIAS_INICIALES);
 }
 
-function leerEnVoz(texto) {
-  if (!('speechSynthesis' in window)) return false;
+function leerEnVoz(texto, codigoIdioma) {
+  if (!('speechSynthesis' in window)) {
+    return false;
+  }
   window.speechSynthesis.cancel();
-  const voz = new SpeechSynthesisUtterance(texto);
-  voz.lang = 'es-PE';
+  var voz = new SpeechSynthesisUtterance(texto);
+  voz.lang = codigoIdioma || 'es-PE';
   voz.rate = 0.9;
   window.speechSynthesis.speak(voz);
   return true;
 }
 
 function aplicarPreferenciasPagina(pref) {
-  document.documentElement.style.setProperty('--tam-letra', `${(pref.tamano / 20) * 100}%`);
+  document.documentElement.style.setProperty('--tam-letra', (pref.tamano / 20) * 100 + '%');
   document.documentElement.classList.toggle('alto-contraste', pref.contraste);
   document.documentElement.classList.toggle('vista-simple', pref.vistaSimple);
   document.documentElement.classList.toggle('sin-frases-calma', !pref.frasesCalma);
 }
 
-let preferenciasGuardadas = leerPreferencias();
+var preferenciasGuardadas = leerPreferencias();
 aplicarPreferenciasPagina(preferenciasGuardadas);
 
-const perfil = document.getElementById('mi-perfil');
+var perfil = document.getElementById('mi-perfil');
 
 if (perfil) {
-  const controles = {
+  var controles = {
     vibracion: document.getElementById('sw-vibracion'),
     luz: document.getElementById('sw-luz'),
     voz: document.getElementById('sw-voz'),
@@ -185,83 +274,152 @@ if (perfil) {
     contraste: document.getElementById('sw-contraste'),
     vistaSimple: document.getElementById('sw-vista-simple'),
     recordatorio: document.getElementById('sw-recordatorio'),
-    frasesCalma: document.getElementById('sw-frases-calma')
+    frasesCalma: document.getElementById('sw-frases-calma'),
+    noche: document.getElementById('sw-noche'),
+    alarmaLugar: document.getElementById('sw-alarma-lugar'),
+    pocaSenal: document.getElementById('sw-poca-senal'),
+    ahorroBateria: document.getElementById('sw-ahorro')
   };
 
-  Object.keys(controles).forEach((clave) => { if (!controles[clave]) delete controles[clave]; });
-  const marcado = (clave) => (controles[clave] ? controles[clave].checked : PREFERENCIAS_INICIALES[clave]);
-  const poner = (clave, valor) => { if (controles[clave]) controles[clave].checked = valor; };
-  const botonProbar = perfil.querySelector('.botones input:not(.boton-principal):not(#boton-restablecer)');
-  const botonGuardar = perfil.querySelector('.botones .boton-principal');
-  const botonRestablecer = document.getElementById('boton-restablecer');
+  for (var claveControl in controles) {
+    if (!controles[claveControl]) {
+      delete controles[claveControl];
+    }
+  }
 
-  const vistaPrevia = document.getElementById('vista-previa-simulacro');
-  const telefono = vistaPrevia.querySelector('.telefono');
-  const instruccionVista = vistaPrevia.querySelector('.vista-previa-salir');
-  const botonEscuchar = vistaPrevia.querySelector('.telefono input[type="button"]');
+  function marcado(clave) {
+    if (controles[clave]) {
+      return controles[clave].checked;
+    }
+    return PREFERENCIAS_INICIALES[clave];
+  }
 
-  const mensaje = document.createElement('p');
-  mensaje.className = 'mensaje-perfil';
-  mensaje.setAttribute('role', 'status');
-  perfil.querySelector('.botones').after(mensaje);
+  function poner(clave, valor) {
+    if (controles[clave]) {
+      controles[clave].checked = valor;
+    }
+  }
 
-  function avisar(texto) { mensaje.textContent = texto; }
+  var botonProbar = perfil.querySelector('.botones input:not(.boton-principal):not(#boton-restablecer)');
+  var botonGuardar = perfil.querySelector('.botones .boton-principal');
+  var botonRestablecer = document.getElementById('boton-restablecer');
 
-  const CANALES_POR_PERFIL = {
-    Auditivo:  { vibracion: true, luz: true,  voz: false, texto: true },
-    Visual:    { vibracion: true, luz: false, voz: true,  texto: false },
-    Cognitivo: { vibracion: true, luz: false, voz: true,  texto: true },
-    Combinado: { vibracion: true, luz: true,  voz: true,  texto: true }
+  var vistaPrevia = document.getElementById('vista-previa-simulacro');
+  var telefono = vistaPrevia.querySelector('.telefono');
+  var instruccionVista = vistaPrevia.querySelector('.vista-previa-salir');
+  var botonEscuchar = vistaPrevia.querySelector('.telefono input[type="button"]');
+  var situacionesVista = vistaPrevia.querySelector('.vista-situaciones');
+
+  function textoSituaciones(pref) {
+    var activas = [];
+    if (pref.noche) {
+      activas.push('aviso fuerte de noche');
+    }
+    if (pref.alarmaLugar) {
+      activas.push('alarma del lugar');
+    }
+    if (pref.pocaSenal) {
+      activas.push('SMS con poca señal');
+    }
+    if (pref.ahorroBateria) {
+      activas.push('ahorro de batería (solo texto)');
+    }
+    if (activas.length === 0) {
+      return '';
+    }
+    return 'También activo: ' + activas.join(' · ');
+  }
+
+  var mensajeDelPerfil = document.createElement('p');
+  mensajeDelPerfil.className = 'mensaje-perfil';
+  mensajeDelPerfil.setAttribute('role', 'status');
+  perfil.querySelector('.botones').after(mensajeDelPerfil);
+
+  function avisar(texto) {
+    mensajeDelPerfil.textContent = texto;
+  }
+
+  var CANALES_POR_PERFIL = {
+    Auditivo: { vibracion: true, luz: true, voz: false, texto: true },
+    Visual: { vibracion: true, luz: false, voz: true, texto: false },
+    Cognitivo: { vibracion: true, luz: false, voz: true, texto: true },
+    Combinado: { vibracion: true, luz: true, voz: true, texto: true }
   };
-  const grupoPerfiles = perfil.querySelector('.perfil-config .tarjetas');
-  const tarjetasPerfil = [...grupoPerfiles.querySelectorAll('.tarjeta')];
+  var grupoPerfiles = perfil.querySelector('.perfil-config .tarjetas');
+  var tarjetasPerfil = grupoPerfiles.querySelectorAll('.tarjeta');
 
   grupoPerfiles.setAttribute('role', 'radiogroup');
   grupoPerfiles.setAttribute('aria-label', 'Perfil rápido');
 
-  function nombrePerfil(tarjeta) { return tarjeta.querySelector('h3').textContent.trim(); }
+  function nombrePerfil(tarjeta) {
+    return tarjeta.querySelector('h3').textContent.trim();
+  }
 
   function marcarPerfil(nombre) {
-    tarjetasPerfil.forEach((tarjeta) => {
-      const elegida = nombrePerfil(tarjeta) === nombre;
-      tarjeta.classList.toggle('seleccionada', elegida);
-      tarjeta.setAttribute('aria-checked', String(elegida));
-      tarjeta.tabIndex = elegida ? 0 : -1;
-    });
+    for (var i = 0; i < tarjetasPerfil.length; i++) {
+      var elegida = nombrePerfil(tarjetasPerfil[i]) === nombre;
+      tarjetasPerfil[i].classList.toggle('seleccionada', elegida);
+      tarjetasPerfil[i].setAttribute('aria-checked', String(elegida));
+      if (elegida) {
+        tarjetasPerfil[i].tabIndex = 0;
+      } else {
+        tarjetasPerfil[i].tabIndex = -1;
+      }
+    }
   }
 
   function elegirPerfil(tarjeta) {
-    const nombre = nombrePerfil(tarjeta);
+    var nombre = nombrePerfil(tarjeta);
     marcarPerfil(nombre);
-    const canales = CANALES_POR_PERFIL[nombre];
-    Object.keys(canales).forEach((canal) => { controles[canal].checked = canales[canal]; });
+    var canales = CANALES_POR_PERFIL[nombre];
+    for (var canal in canales) {
+      controles[canal].checked = canales[canal];
+    }
     actualizarVistaPrevia();
-    avisar(`Perfil ${nombre}: se activaron sus canales. Puedes ajustarlos uno por uno.`);
+    avisar('Perfil ' + nombre + ': se activaron sus canales. Puedes ajustarlos uno por uno.');
   }
 
-  tarjetasPerfil.forEach((tarjeta, i) => {
+  function prepararTarjetaPerfil(tarjeta, posicion) {
     tarjeta.setAttribute('role', 'radio');
-    tarjeta.addEventListener('click', () => elegirPerfil(tarjeta));
-    tarjeta.addEventListener('keydown', (e) => {
+    tarjeta.addEventListener('click', function () {
+      elegirPerfil(tarjeta);
+    });
+    tarjeta.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         elegirPerfil(tarjeta);
         return;
       }
 
-      const paso = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-      if (!paso) return;
+      var paso = 0;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        paso = 1;
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        paso = -1;
+      }
+      if (paso === 0) {
+        return;
+      }
       e.preventDefault();
-      const vecina = tarjetasPerfil[(i + paso + tarjetasPerfil.length) % tarjetasPerfil.length];
+      var vecina = tarjetasPerfil[(posicion + paso + tarjetasPerfil.length) % tarjetasPerfil.length];
       elegirPerfil(vecina);
       vecina.focus();
     });
-  });
+  }
+
+  for (var tp = 0; tp < tarjetasPerfil.length; tp++) {
+    prepararTarjetaPerfil(tarjetasPerfil[tp], tp);
+  }
 
   function leerControles() {
-    const elegida = tarjetasPerfil.find((t) => t.classList.contains('seleccionada'));
+    var nombreElegido = PREFERENCIAS_INICIALES.perfil;
+    for (var i = 0; i < tarjetasPerfil.length; i++) {
+      if (tarjetasPerfil[i].classList.contains('seleccionada')) {
+        nombreElegido = nombrePerfil(tarjetasPerfil[i]);
+      }
+    }
     return {
-      perfil: elegida ? nombrePerfil(elegida) : PREFERENCIAS_INICIALES.perfil,
+      perfil: nombreElegido,
       vibracion: controles.vibracion.checked,
       luz: controles.luz.checked,
       voz: controles.voz.checked,
@@ -270,7 +428,11 @@ if (perfil) {
       contraste: controles.contraste.checked,
       vistaSimple: marcado('vistaSimple'),
       recordatorio: marcado('recordatorio'),
-      frasesCalma: marcado('frasesCalma')
+      frasesCalma: marcado('frasesCalma'),
+      noche: marcado('noche'),
+      alarmaLugar: marcado('alarmaLugar'),
+      pocaSenal: marcado('pocaSenal'),
+      ahorroBateria: marcado('ahorroBateria')
     };
   }
 
@@ -285,63 +447,135 @@ if (perfil) {
     poner('vistaSimple', pref.vistaSimple);
     poner('recordatorio', pref.recordatorio);
     poner('frasesCalma', pref.frasesCalma);
+    poner('noche', pref.noche);
+    poner('alarmaLugar', pref.alarmaLugar);
+    poner('pocaSenal', pref.pocaSenal);
+    poner('ahorroBateria', pref.ahorroBateria);
   }
 
   function actualizarVistaPrevia() {
-    const pref = leerControles();
+    var pref = leerControles();
 
     vistaPrevia.style.setProperty('--escala-vista', pref.tamano / preferenciasGuardadas.tamano);
     vistaPrevia.classList.toggle('alto-contraste', pref.contraste);
-    instruccionVista.innerHTML = pref.texto
-      ? '<strong>SALIR de forma segura</strong>'
-      : 'Sal del edificio con calma por la escalera y dirígete a la zona segura más cercana.';
-    controles.tamano.setAttribute('aria-valuetext', `${pref.tamano} píxeles`);
+    var textos = textosDelAviso();
+    telefono.lang = textos.lang;
+    vistaPrevia.querySelector('.alerta-oficial').textContent = textos.emisor;
+    vistaPrevia.querySelector('.datos-alerta h4').textContent = textos.tipo;
+    vistaPrevia.querySelector('.datos-alerta p').textContent = textos.gravedad;
+    if (pref.texto) {
+      instruccionVista.innerHTML = '<strong></strong>';
+      instruccionVista.querySelector('strong').textContent = textos.salir;
+    } else {
+      instruccionVista.textContent = textos.largo;
+    }
+    controles.tamano.setAttribute('aria-valuetext', pref.tamano + ' píxeles');
+    if (situacionesVista) {
+      situacionesVista.textContent = textoSituaciones(pref);
+    }
 
-    const min = Number(controles.tamano.min), max = Number(controles.tamano.max);
-    controles.tamano.style.setProperty('--relleno', `${((pref.tamano - min) / (max - min)) * 100}%`);
+    var minimo = Number(controles.tamano.min);
+    var maximo = Number(controles.tamano.max);
+    controles.tamano.style.setProperty('--relleno', ((pref.tamano - minimo) / (maximo - minimo)) * 100 + '%');
   }
 
-  Object.values(controles).forEach((control) => {
-    control.addEventListener('input', actualizarVistaPrevia);
-    control.addEventListener('change', actualizarVistaPrevia);
+  for (var claveEvento in controles) {
+    controles[claveEvento].addEventListener('input', actualizarVistaPrevia);
+    controles[claveEvento].addEventListener('change', actualizarVistaPrevia);
+  }
+
+  botonEscuchar.addEventListener('click', function () {
+    var textos = textosDelAviso();
+    var texto = textos.emisor + '. ' + textos.tipo + '. ' + textos.gravedad + '. ' + instruccionVista.textContent;
+    if (!leerEnVoz(texto, textos.voz)) {
+      avisar('Tu navegador no puede leer el aviso en voz alta.');
+    }
   });
 
-  botonEscuchar.addEventListener('click', () => {
-    const texto = `Simulación de Alerta360. Sismo. Gravedad alta. ${instruccionVista.textContent}`;
-    if (!leerEnVoz(texto)) avisar('Tu navegador no puede leer el aviso en voz alta.');
-  });
+  function destellar(retraso) {
+    setTimeout(function () {
+      telefono.classList.add('destello');
+    }, retraso);
+    setTimeout(function () {
+      telefono.classList.remove('destello');
+    }, retraso + 500);
+  }
 
-  botonProbar.addEventListener('click', () => {
-    const pref = leerControles();
-    const probados = [];
+  function probarModoNoche() {
+    telefono.classList.add('modo-noche');
+    setTimeout(function () {
+      telefono.classList.remove('modo-noche');
+    }, 3000);
+  }
+
+  botonProbar.addEventListener('click', function () {
+    var pref = leerControles();
+    var probados = [];
+
+    if (pref.ahorroBateria) {
+      pref.luz = false;
+      pref.voz = false;
+      probados.push('ahorro de batería (sin luces ni voz)');
+    }
+    if (pref.noche) {
+      probados.push('aviso de noche con pantalla encendida');
+      probarModoNoche();
+      if ('vibrate' in navigator) {
+        navigator.vibrate([800, 300, 800, 300, 800]);
+      }
+    }
+    if (pref.alarmaLugar) {
+      probados.push('detección de la alarma del lugar');
+      situacionesVista.textContent = 'Simulación: se escuchó la alarma del lugar. El aviso se activó solo.';
+    }
+    if (pref.pocaSenal) {
+      if (navigator.onLine) {
+        probados.push('respaldo por SMS (no hizo falta: hay conexión)');
+      } else {
+        probados.push('aviso enviado por SMS porque no hay conexión');
+      }
+    }
 
     if (pref.vibracion) {
-      if ('vibrate' in navigator && navigator.vibrate([400, 200, 400])) probados.push('vibración');
-      else probados.push('vibración (no disponible en este dispositivo)');
+      if ('vibrate' in navigator && navigator.vibrate([400, 200, 400])) {
+        probados.push('vibración');
+      } else {
+        probados.push('vibración (no disponible en este dispositivo)');
+      }
     }
     if (pref.luz) {
       probados.push('destellos de luz');
-      const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      const veces = sinMovimiento ? 1 : 3;
-      for (let i = 0; i < veces; i++) {
-        setTimeout(() => telefono.classList.add('destello'), i * 1000);
-        setTimeout(() => telefono.classList.remove('destello'), i * 1000 + 500);
+      var sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var veces = 3;
+      if (sinMovimiento) {
+        veces = 1;
+      }
+      for (var i = 0; i < veces; i++) {
+        destellar(i * 1000);
       }
     }
     if (pref.voz) {
-      const texto = `Simulación de Alerta360. Sismo. Gravedad alta. ${instruccionVista.textContent}`;
-      probados.push(leerEnVoz(texto) ? 'voz' : 'voz (no disponible en este navegador)');
+      var textosPrueba = textosDelAviso();
+      var texto = textosPrueba.emisor + '. ' + textosPrueba.tipo + '. ' + textosPrueba.gravedad + '. ' + instruccionVista.textContent;
+      if (leerEnVoz(texto, textosPrueba.voz)) {
+        probados.push('voz');
+      } else {
+        probados.push('voz (no disponible en este navegador)');
+      }
     }
-    if (pref.texto) probados.push('texto fácil');
+    if (pref.texto) {
+      probados.push('texto fácil');
+    }
 
-    avisar(probados.length
-      ? `Prueba en curso: ${probados.join(', ')}. Si te sirve, pulsa Guardar.`
-      : 'No elegiste ningún canal. Activa al menos uno para recibir avisos.');
+    if (probados.length > 0) {
+      avisar('Prueba en curso: ' + probados.join(', ') + '. Si te sirve, pulsa Guardar.');
+    } else {
+      avisar('No elegiste ningún canal. Activa al menos uno para recibir avisos.');
+    }
   });
 
-  botonGuardar.addEventListener('click', () => {
-    const pref = leerControles();
+  botonGuardar.addEventListener('click', function () {
+    var pref = leerControles();
     preferenciasGuardadas = pref;
     aplicarPreferenciasPagina(pref);
     actualizarVistaPrevia();
@@ -353,29 +587,42 @@ if (perfil) {
     }
   });
 
-  if (botonRestablecer) botonRestablecer.addEventListener('click', () => {
-    if (!window.confirm('¿Quieres volver a la configuración inicial? Se perderán tus preferencias guardadas.')) return;
-    try { localStorage.removeItem(CLAVE_PREFERENCIAS); } catch (error) {  }
-    preferenciasGuardadas = { ...PREFERENCIAS_INICIALES };
-    ponerControles(preferenciasGuardadas);
-    aplicarPreferenciasPagina(preferenciasGuardadas);
-    actualizarVistaPrevia();
-    avisar('Se restableció la configuración inicial.');
-  });
+  if (botonRestablecer) {
+    botonRestablecer.addEventListener('click', function () {
+      if (!window.confirm('¿Quieres volver a la configuración inicial? Se perderán tus preferencias guardadas.')) {
+        return;
+      }
+      try {
+        localStorage.removeItem(CLAVE_PREFERENCIAS);
+      } catch (error) {
+
+      }
+      preferenciasGuardadas = copiarPreferencias(PREFERENCIAS_INICIALES);
+      ponerControles(preferenciasGuardadas);
+      aplicarPreferenciasPagina(preferenciasGuardadas);
+      actualizarVistaPrevia();
+      avisar('Se restableció la configuración inicial.');
+    });
+  }
 
   ponerControles(preferenciasGuardadas);
   actualizarVistaPrevia();
 }
 
-['boton-siguiente', 'boton-atras'].forEach((id) => {
-  const boton = document.getElementById(id);
-  if (!boton) return;
-  boton.addEventListener('click', () => {
-    if (!preferenciasGuardadas.voz) return;
-    const panel = document.querySelector('.pasos-simulacro');
-    leerEnVoz(`${panel.querySelector('h3').textContent}. ${panel.querySelector('.paso-texto').textContent}`);
-  });
-});
+function leerPasoEnVoz() {
+  if (!preferenciasGuardadas.voz) {
+    return;
+  }
+  var panel = document.querySelector('.pasos-simulacro');
+  leerEnVoz(panel.querySelector('h3').textContent + '. ' + panel.querySelector('.paso-texto').textContent);
+}
+
+var botonesPasoVoz = [document.getElementById('boton-siguiente'), document.getElementById('boton-atras')];
+for (var bv = 0; bv < botonesPasoVoz.length; bv++) {
+  if (botonesPasoVoz[bv]) {
+    botonesPasoVoz[bv].addEventListener('click', leerPasoEnVoz);
+  }
+}
 
 var PASOS_POR_EMERGENCIA = {
   'Sismo': [
@@ -1177,18 +1424,28 @@ if (avisos) {
   interruptoresAviso[0].addEventListener('change', aplicarMedios);
   interruptoresAviso[1].addEventListener('change', aplicarMedios);
 
+  function aplicarIdioma() {
+    idiomaAviso = selectIdioma.value;
+    var textos = textosDelAviso();
+    subtitulos.innerHTML = '<strong>Subtítulos:</strong> ';
+    var fraseSubtitulo = document.createElement('span');
+    fraseSubtitulo.lang = textos.lang;
+    fraseSubtitulo.textContent = '«' + textos.subtitulo + '»';
+    subtitulos.appendChild(fraseSubtitulo);
+    if (typeof actualizarVistaPrevia === 'function') {
+      actualizarVistaPrevia();
+    }
+  }
+  selectIdioma.addEventListener('change', aplicarIdioma);
+
   botonMuestra.addEventListener('click', function () {
     if (!('speechSynthesis' in window)) {
       mensajeAvisos.textContent = 'Tu navegador no puede leer avisos en voz alta.';
       return;
     }
     var idioma = selectIdioma.value;
-    var texto = 'Sismo en Lima Centro. Sal con calma.';
-    var codigo = 'es-PE';
-    if (idioma === 'Inglés') {
-      texto = 'Earthquake in Lima Centro. Leave calmly.';
-      codigo = 'en-US';
-    }
+    var texto = TEXTOS_AVISO[idioma].subtitulo;
+    var codigo = TEXTOS_AVISO[idioma].voz;
 
     var lectura = new SpeechSynthesisUtterance(texto);
     lectura.lang = codigo;
@@ -1239,6 +1496,7 @@ if (avisos) {
     }
   }
   aplicarMedios();
+  aplicarIdioma();
 
   var frasesGuardadas = leerDato('alerta360-frases');
   if (frasesGuardadas) {
