@@ -2293,7 +2293,7 @@ main:focus { outline: none; }
   border-color: #FFFFFF !important;
 }
 
-@media (min-width: 801px) {
+@media (min-width: 1101px) {
   .perfil { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 32px; align-items: start; }
   #vista-previa-simulacro {
     margin-top: 6.6rem;
@@ -2464,4 +2464,58 @@ footer p:first-child { max-width: 70ch; margin: 0 auto 8px; color: var(--blanco)
 }
 @media print {
   .aparecer { opacity: 1; }
+}
+
+@media (max-width: 1100px) {
+  .perfil { grid-template-columns: minmax(0, 1fr); }
+  #vista-previa-simulacro { max-width: 560px; }
+}
+
+@media (max-width: 900px) {
+  .mapa-inicio { grid-template-columns: minmax(0, 1fr); padding: 48px 0 56px; gap: 40px; }
+  .mapa-inicio .mapa { max-width: 520px; width: 100%; margin: 0 auto; }
+  .texto-inicio { max-width: 640px; }
+  .avisos-rejilla { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .division { grid-template-columns: minmax(0, 1fr); }
+  .descripcion-mapa-texto-img { min-height: 320px; }
+}
+
+@media (min-width: 601px) and (max-width: 800px) {
+  #inicio .tarjetas.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  #inicio .tarjetas.tres .tarjeta { padding: 16px; }
+}
+
+@media (max-width: 600px) {
+  #inicio > .tarjetas.cuatro,
+  .perfil-config .tarjetas.cuatro { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #inicio > .tarjetas.cuatro .tarjeta { padding: 14px; }
+
+  #inicio > .tarjetas.tres { gap: 10px; }
+  #inicio > .tarjetas.tres .tarjeta {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    column-gap: 14px;
+    align-items: center;
+    padding: 14px;
+  }
+  #inicio > .tarjetas.tres .tarjeta img { grid-row: span 2; margin: 0; }
+
+  .tarjetas-pasos { gap: 10px; }
+  #instrucciones-sin-conexion .tarjeta-paso {
+    flex-direction: row;
+    gap: 16px;
+    padding: 12px 16px;
+    text-align: left;
+  }
+  #instrucciones-sin-conexion .pictograma-animado { width: 72px; flex: none; }
+
+  .tipo-ayuda { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .cuadro1,
+  .cuadro2 { min-height: 0; padding: 16px 8px; gap: 10px; }
+  .icono-ayuda { width: 44px; height: 44px; }
+  .titulo1,
+  .titulo2 { font-size: 0.95rem; }
+
+  .frases { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .frases button { padding: 12px 8px; font-size: 1rem; }
 }
