@@ -1758,3 +1758,116 @@ if (botonEntendido) {
     botonEntendido.value = '✓ Entendido';
   });
 }
+
+var seccionesMenu = [];
+var itemsMenu = document.querySelectorAll('.menu-item');
+var hijosMain = document.getElementById('contenido').children;
+
+for (var i = 0; i < hijosMain.length; i++) {
+  if (hijosMain[i].id) {
+    seccionesMenu.push(hijosMain[i]);
+  }
+}
+
+function itemDeSeccion(seccion) {
+  for (var i = 0; i < itemsMenu.length; i++) {
+    var enlaces = itemsMenu[i].querySelectorAll('a');
+    for (var j = 0; j < enlaces.length; j++) {
+      var destino = document.getElementById(enlaces[j].getAttribute('href').replace('#', ''));
+      if (destino && (destino === seccion || seccion.contains(destino))) {
+        return itemsMenu[i];
+      }
+    }
+  }
+  return null;
+}
+
+function marcarSeccionActual() {
+  var actual = seccionesMenu[0];
+  for (var i = 0; i < seccionesMenu.length; i++) {
+    if (seccionesMenu[i].getBoundingClientRect().top <= 140) {
+      actual = seccionesMenu[i];
+    }
+  }
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+    actual = seccionesMenu[seccionesMenu.length - 1];
+  }
+  var itemActivo = itemDeSeccion(actual);
+  for (var j = 0; j < itemsMenu.length; j++) {
+    if (itemsMenu[j] === itemActivo) {
+      itemsMenu[j].classList.add('activo');
+    } else {
+      itemsMenu[j].classList.remove('activo');
+    }
+  }
+}
+
+window.addEventListener('scroll', marcarSeccionActual);
+window.addEventListener('resize', marcarSeccionActual);
+marcarSeccionActual();
+
+var bloquesAnimados = document.querySelectorAll(
+  '.tarjeta, .panel-perfil, #vista-previa-simulacro, .medio-aviso, .comunicar-sin-hablar, ' +
+  '.vista-ayuda, .bloque-indeci, .pasos-simulacro, .lista-instrucciones, .consejo, .recordatorio, ' +
+  '.opciones-zonas .zona, .descripcion-mapa-texto-img, .lista-contactos, .agregar-contacto, .privacidad, ' +
+  '.cuadro1, .cuadro2, .envio-solicitud, .estado-solicitud, .columna-izquierda, .cronologia, .indicaciones, ' +
+  '.ubicacion1, .ubicacion2, .ubicacion3, .derecha, .item-volver, .contactos-informados'
+);
+
+function mostrarBloque(bloque) {
+  bloque.classList.add('visible');
+}
+
+if ('IntersectionObserver' in window) {
+  var observadorBloques = new IntersectionObserver(function (entradas) {
+    for (var i = 0; i < entradas.length; i++) {
+      if (entradas[i].isIntersecting) {
+        mostrarBloque(entradas[i].target);
+        observadorBloques.unobserve(entradas[i].target);
+      }
+    }
+  }, { rootMargin: '0px 0px -40px 0px' });
+
+  for (var b = 0; b < bloquesAnimados.length; b++) {
+    var hermanos = bloquesAnimados[b].parentElement.children;
+    var posicion = 0;
+    for (var h = 0; h < hermanos.length; h++) {
+      if (hermanos[h] === bloquesAnimados[b]) {
+        posicion = h;
+      }
+    }
+    bloquesAnimados[b].style.animationDelay = (posicion % 4) * 80 + 'ms';
+    bloquesAnimados[b].classList.add('aparecer');
+    observadorBloques.observe(bloquesAnimados[b]);
+  }
+}
+
+function animarDeNuevo(elemento) {
+  if (!elemento) {
+    return;
+  }
+  elemento.classList.remove('cambio-suave');
+  void elemento.offsetWidth;
+  elemento.classList.add('cambio-suave');
+}
+
+var botonesPaso = document.querySelectorAll('#boton-siguiente, #boton-atras');
+for (var p = 0; p < botonesPaso.length; p++) {
+  botonesPaso[p].addEventListener('click', function () {
+    animarDeNuevo(document.querySelector('.pasos-simulacro .paso-contenido'));
+  });
+}
+
+var selectores = document.querySelectorAll('.selector-emergencia');
+for (var s = 0; s < selectores.length; s++) {
+  selectores[s].addEventListener('click', function (evento) {
+    if (evento.target.tagName !== 'BUTTON') {
+      return;
+    }
+    var pasos = this.parentElement.querySelectorAll('.tarjetas-pasos .tarjeta-paso');
+    for (var t = 0; t < pasos.length; t++) {
+      pasos[t].style.animationDelay = t * 80 + 'ms';
+      animarDeNuevo(pasos[t]);
+    }
+  });
+}
